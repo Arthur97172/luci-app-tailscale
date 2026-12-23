@@ -92,7 +92,7 @@ return view.extend({
 			'<div class="card glass"><h3>' + common.icons.icon('link') + ' ' + _('Tail IP') + '</h3>' +
 			'<div class="stat-v" id="ipNum">' + common.main.esc(ips[0] || '—') + '</div>' +
 			'<div class="stat-s" id="hostIpSub"><span id="hostName">' + common.main.esc(s.hostname || '') + '</span><span id="copyIpSep" style="display:' + (ips[0] ? '' : 'none') + '"> · </span><a href="#" id="copyIp" style="display:' + (ips[0] ? '' : 'none') + '">' + _('Copy') + '</a></div></div>' +
-			'<div class="card glass" id="tailCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailnet') + '</h3>' +
+			'<div class="card glass" id="tailCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailnet status') + '</h3>' +
 			'<div id="tailOn" style="display:' + (hasInitialStatus && s.logged_in ? '' : 'none') + '"><div class="stat-v" id="tailName">' + common.main.esc(s.tailnet || '—') + '</div>' +
 			'<div class="stat-s" id="tailSub"></div></div>' +
 			'<div id="tailOff" style="display:' + (hasInitialStatus && !s.logged_in ? '' : 'none') + '"><div class="stat-v tail-off">' + _('Not logged in') + '</div>' +
