@@ -6,6 +6,8 @@ A Tailscale management panel for OpenWrt / LuCI: sign in, inspect node status, c
 
 The menu entry is **Services → Tailscale** (`admin/services/tailscale`) and opens on the overview page.
 
+![luci-app-tailscale interface screenshot](screenshot.png)
+
 ## Installation
 
 ### Install from Releases
