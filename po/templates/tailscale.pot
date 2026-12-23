@@ -1,0 +1,1233 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "%d days"
+msgstr ""
+
+msgid "1 day"
+msgstr ""
+
+msgid "Accept subnet routes"
+msgstr ""
+
+msgid "Accept tailnet DNS"
+msgstr ""
+
+msgid "Add subnet"
+msgstr ""
+
+msgid "Address for Tailscale's outbound HTTP proxy listener; leave empty to disable."
+msgstr ""
+
+msgid "Adjust TCP maximum segment size to reduce path-MTU problems across the tunnel."
+msgstr ""
+
+msgid "Advertise as exit node"
+msgstr ""
+
+msgid "Advertise LAN subnets connected to this router. Remote devices also need to accept subnet routes, and each route may need admin approval."
+msgstr ""
+
+msgid "Advertise subnet routes"
+msgstr ""
+
+msgid "Advertise this device as an internet exit node for other tailnet devices. Approval may be required in the admin console."
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All N nodes shown"
+msgstr ""
+
+msgid "Allow devices on this router's LAN to initiate connections to tailnet peers."
+msgstr ""
+
+msgid "Allow forwarding from the WAN toward Tailscale. This increases exposure and should only be enabled with an explicit firewall policy."
+msgstr ""
+
+msgid "Allow LAN bypass on exit node"
+msgstr ""
+
+msgid "Allow tailnet devices to forward internet-bound traffic through this router."
+msgstr ""
+
+msgid "Allow tailnet devices to initiate connections to devices on this router's LAN."
+msgstr ""
+
+msgid "Allow tailnet peers to connect to this device using Tailscale SSH, subject to the tailnet access policy."
+msgstr ""
+
+msgid "Allow this device to install subnet routes advertised by other tailnet nodes. The routes must also be approved by an administrator."
+msgstr ""
+
+msgid "Allow this local account to control Tailscale without sudo."
+msgstr ""
+
+msgid "Applied"
+msgstr ""
+
+msgid "Applied, service restarting"
+msgstr ""
+
+msgid "Apply failed"
+msgstr ""
+
+msgid "Apply source NAT to traffic forwarded to advertised subnets, so destination LAN devices see the router as the source."
+msgstr ""
+
+msgid "Apply timed out, check status"
+msgstr ""
+
+msgid "Arch"
+msgstr ""
+
+msgid "Use auto to detect the architecture, or specify it manually, for example x86_64 or mips-hardfloat."
+msgstr ""
+
+msgid "At time"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Auto (Tailscale chooses)"
+msgstr ""
+
+msgid "Auto lets Tailscale choose. A selected region is preferred only when a connection needs DERP; direct connections remain direct."
+msgstr ""
+
+msgid "Backend commands"
+msgstr ""
+
+msgid "Basic settings"
+msgstr ""
+
+msgid "Binary"
+msgstr ""
+
+msgid "Binary check failed"
+msgstr ""
+
+msgid "Boot delay"
+msgstr ""
+
+msgid "Busy, try later"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancel task"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "Check update"
+msgstr ""
+
+msgid "Checksum mismatch"
+msgstr ""
+
+msgid "Checksum unavailable"
+msgstr ""
+
+msgid "Choose a directly connected LAN subnet, or enter a CIDR manually."
+msgstr ""
+
+msgid "Select one or more LAN subnets; enter additional CIDR routes separated by commas."
+msgstr ""
+
+msgid "Use Ctrl or Command to select multiple LAN subnets; enter one CIDR per custom input."
+msgstr ""
+
+msgid "Additional CIDR routes"
+msgstr ""
+
+msgid "Manual add subnet"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "No directly connected LAN subnets found"
+msgstr ""
+
+msgid "No exit nodes available"
+msgstr ""
+
+msgid "Use Ctrl or Command to select multiple local subnets."
+msgstr ""
+
+msgid "Choose whether applying settings replaces a zone with the same name or leaves the existing zone unchanged."
+msgstr ""
+
+msgid "Clear logs"
+msgstr ""
+
+msgid "Clear logs failed"
+msgstr ""
+
+msgid "Click to install core"
+msgstr ""
+
+msgid "Click to login"
+msgstr ""
+
+msgid "Click to manage core"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Cloudflare R2"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Confirm logout?"
+msgstr ""
+
+msgid "Control server for this device. Leave empty for the official Tailscale control plane, or enter a Headscale URL."
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy IP"
+msgstr ""
+
+msgid "Core"
+msgstr ""
+
+msgid "Tailscale core updated"
+msgstr ""
+
+msgid "Core missing"
+msgstr ""
+
+msgid "Core version"
+msgstr ""
+
+msgid "Create a netifd interface for the Tailscale tunnel device so it can be used by firewall zones."
+msgstr ""
+
+msgid "Current Tailscale core"
+msgstr ""
+
+msgid "Daemon socket path"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "days"
+msgstr ""
+
+msgid "DERP latency"
+msgstr ""
+
+msgid "DERP region list unavailable. Auto can still be selected."
+msgstr ""
+
+msgid "DERP relay"
+msgstr ""
+
+msgid "DERP selection could not be applied; reverted to Auto."
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Diag exported"
+msgstr ""
+
+msgid "Directory for temporary files and logs; it must be writable and have enough free space."
+msgstr ""
+
+msgid "Do not use"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download and install"
+msgstr ""
+
+msgid "Download failed"
+msgstr ""
+
+msgid "Download URL not found"
+msgstr ""
+
+msgid "Downloading"
+msgstr ""
+
+msgid "e.g. 192.168.1.0/24"
+msgstr ""
+
+msgid "Empty diag"
+msgstr ""
+
+msgid "Enable daemon and Tailscale command logs"
+msgstr ""
+
+msgid "Enable network interface"
+msgstr ""
+
+msgid "Enable or disable Tailscale"
+msgstr ""
+
+msgid "Enable scheduled update"
+msgstr ""
+
+msgid "Every X days"
+msgstr ""
+
+msgid "Exists"
+msgstr ""
+
+msgid "Export diag"
+msgstr ""
+
+msgid "Export failed"
+msgstr ""
+
+msgid "Extracting"
+msgstr ""
+
+msgid "Extraction failed"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Failed to apply"
+msgstr ""
+
+msgid "Failed to get login URL"
+msgstr ""
+
+msgid "Failed to get status"
+msgstr ""
+
+msgid "Failed to load sources"
+msgstr ""
+
+msgid "Failed to restart Tailscale service"
+msgstr ""
+
+msgid "Failed to save"
+msgstr ""
+
+msgid "Failed to save AuthKey"
+msgstr ""
+
+msgid "Failed to start task"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "File list"
+msgstr ""
+
+msgid "Filter forwarded traffic using connection state tracking."
+msgstr ""
+
+msgid "Firewall"
+msgstr ""
+
+msgid "Firewall forwarding"
+msgstr ""
+
+msgid "Firewall zone"
+msgstr ""
+
+msgid "Firewall zone associated with the Tailscale interface and its input, output, and forwarding policies."
+msgstr ""
+
+msgid "Getting login URL"
+msgstr ""
+
+msgid "GitHub"
+msgstr ""
+
+msgid "GitLab"
+msgstr ""
+
+msgid "Guard and advanced"
+msgstr ""
+
+msgid "Hostname"
+msgstr ""
+
+msgid "Install dir"
+msgstr ""
+
+msgid "Install failed"
+msgstr ""
+
+msgid "Installed version"
+msgstr ""
+
+msgid "Installing"
+msgstr ""
+
+msgid "Interface"
+msgstr ""
+
+msgid "Interface name"
+msgstr ""
+
+msgid "just now"
+msgstr ""
+
+msgid "Keep only warnings and errors in the command log."
+msgstr ""
+
+msgid "Keep warnings and errors only"
+msgstr ""
+
+msgid "Tailscale core update"
+msgstr ""
+
+msgid "Key expiry"
+msgstr ""
+
+msgid "LAN to Tailscale"
+msgstr ""
+
+msgid "Last seen"
+msgstr ""
+
+msgid "Latency"
+msgstr ""
+
+msgid "Latest"
+msgstr ""
+
+msgid "Latest already"
+msgstr ""
+
+msgid "Latest version"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Live traffic"
+msgstr ""
+
+msgid "Total traffic"
+msgstr ""
+
+msgid "Current rates"
+msgstr ""
+
+msgid "Loading files"
+msgstr ""
+
+msgid "Loading logs"
+msgstr ""
+
+msgid "Loading nodes"
+msgstr ""
+
+msgid "Loading versions"
+msgstr ""
+
+msgid "Local API socket used by the CLI and LuCI backend; change only if the daemon uses the same path."
+msgstr ""
+
+msgid "Local environment"
+msgstr ""
+
+msgid "Log center"
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Log settings"
+msgstr ""
+
+msgid "Log size limit"
+msgstr ""
+
+msgid "Logged in"
+msgstr ""
+
+msgid "Logged out"
+msgstr ""
+
+msgid "Logging in, please wait"
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Login server"
+msgstr ""
+
+msgid "Login status"
+msgstr ""
+
+msgid "Login successful"
+msgstr ""
+
+msgid "Login timed out, please check the status"
+msgstr ""
+
+msgid "Login to Tailscale"
+msgstr ""
+
+msgid "Login URL"
+msgstr ""
+
+msgid "Logout failed"
+msgstr ""
+
+msgid "Logs"
+msgstr ""
+
+msgid "Logs cleared"
+msgstr ""
+
+msgid "LuCI update"
+msgstr ""
+
+msgid "LuCI updated"
+msgstr ""
+
+msgid "Manage my routes"
+msgstr ""
+
+msgid "Masquerade"
+msgstr ""
+
+msgid "Maximum number of automatic restarts; 0 means unlimited."
+msgstr ""
+
+msgid "Maximum retained log size in kilobytes; older output is truncated."
+msgstr ""
+
+msgid "Missing"
+msgstr ""
+
+msgid "MSS clamping"
+msgstr ""
+
+msgid "N days ago"
+msgstr ""
+
+msgid "N hours ago"
+msgstr ""
+
+msgid "N minutes ago"
+msgstr ""
+
+msgid "Name of the tunnel device created by tailscaled; the OpenWrt network device follows this name automatically."
+msgstr ""
+
+msgid "Netfilter mode"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Network interface"
+msgstr ""
+
+msgid "Network mode"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
+
+msgid "No divert"
+msgstr ""
+
+msgid "No files available"
+msgstr ""
+
+msgid "No matching files"
+msgstr ""
+
+msgid "No matching nodes"
+msgstr ""
+
+msgid "No sources available"
+msgstr ""
+
+msgid "No versions available"
+msgstr ""
+
+msgid "Node list"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "not in the current DERP map"
+msgstr ""
+
+msgid "Not logged in"
+msgstr ""
+
+msgid "Not measured"
+msgstr ""
+
+msgid "Not running"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Offline"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "On conflict with existing Zone"
+msgstr ""
+
+msgid "On installs and activates Tailscale firewall rules; No divert installs them without activating them, so you must connect the rules manually; Off creates no Tailscale firewall rules. Use No divert or Off only if you manage firewall integration yourself."
+msgstr ""
+
+msgid "Online"
+msgstr ""
+
+msgid "online units"
+msgstr ""
+
+msgid "Delay in seconds; only applied when router uptime is under 120 seconds."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "OpenWrt logical interface name used to reference the Tailscale link."
+msgstr ""
+
+msgid "Operator user"
+msgstr ""
+
+msgid "Optional upstream SOCKS5 proxy used for Tailscale connections; leave empty to disable."
+msgstr ""
+
+msgid "Or use AuthKey for one-click login"
+msgstr ""
+
+msgid "Outbound HTTP proxy"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Overwrite"
+msgstr ""
+
+msgid "P2P direct"
+msgstr ""
+
+msgid "Package installation failed"
+msgstr ""
+
+msgid "Performance"
+msgstr ""
+
+msgid "Ping"
+msgstr ""
+
+msgid "Please enter an AuthKey"
+msgstr ""
+
+msgid "Please install the core first"
+msgstr ""
+
+msgid "Preferred DERP region"
+msgstr ""
+
+msgid "Protocol"
+msgstr ""
+
+msgid "Re-auth failed"
+msgstr ""
+
+msgid "Re-auth sent, refreshing"
+msgstr ""
+
+msgid "Re-authenticate"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Reconnecting"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh failed"
+msgstr ""
+
+msgid "Refresh latency"
+msgstr ""
+
+msgid "Refreshed"
+msgstr ""
+
+msgid "Region"
+msgstr ""
+
+msgid "Reject new incoming connections from other tailnet devices. This can also block access to services on this router."
+msgstr ""
+
+msgid "Relay"
+msgstr ""
+
+msgid "Remove subnet"
+msgstr ""
+
+msgid "Request timed out"
+msgstr ""
+
+msgid "Resolving"
+msgstr ""
+
+msgid "Respawn retry"
+msgstr ""
+
+msgid "Respawn threshold"
+msgstr ""
+
+msgid "Respawn timeout"
+msgstr ""
+
+msgid "Restart Tailscale service"
+msgstr ""
+
+msgid "Restart warning"
+msgstr ""
+
+msgid "Restarting"
+msgstr ""
+
+msgid "Restarting Tailscale service"
+msgstr ""
+
+msgid "Result code"
+msgstr ""
+
+msgid "Route this device's internet-bound traffic through the selected peer."
+msgstr ""
+
+msgid "Route this device's internet-bound traffic through the selected peer; this does not control which subnet routes it accepts."
+msgstr ""
+
+msgid "Routes"
+msgstr ""
+
+msgid "Run state"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Running but not logged in, click to login"
+msgstr ""
+
+msgid "Runtime and tailnet status"
+msgstr ""
+
+msgid "Runtime log"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saved as Auto; it will apply when Tailscale starts."
+msgstr ""
+
+msgid "Saved; will apply when Tailscale starts"
+msgstr ""
+
+msgid "Scan to login"
+msgstr ""
+
+msgid "Scan, jump, or AuthKey"
+msgstr ""
+
+msgid "Scheduled saved"
+msgstr ""
+
+msgid "Scheduled update"
+msgstr ""
+
+msgid "Search name, IP, OS"
+msgstr ""
+
+msgid "Service is stopped, please start it first"
+msgstr ""
+
+msgid "Service state timed out"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Shields up"
+msgstr ""
+
+msgid "Showing 8 of N nodes, see Nodes page"
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "SOCKS5"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Starting"
+msgstr ""
+
+msgid "Starting service"
+msgstr ""
+
+msgid "State collect"
+msgstr ""
+
+msgid "State directory"
+msgstr ""
+
+msgid "Stateful filtering"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Stopping service"
+msgstr ""
+
+msgid "Stores this node's identity and keys. Keep it persistent across reboots to avoid logging in again."
+msgstr ""
+
+msgid "Subnet approved"
+msgstr ""
+
+msgid "Subnet pending"
+msgstr ""
+
+msgid "Subnet route SNAT"
+msgstr ""
+
+msgid "Subnet routes"
+msgstr ""
+
+msgid "Subnet routes need approval in the admin console"
+msgstr ""
+
+msgid "Tail IP"
+msgstr ""
+
+msgid "Tail IPs"
+msgstr ""
+
+msgid "Tailnet"
+msgstr ""
+
+msgid "Tailnet status"
+msgstr ""
+
+msgid "Tailscale CPU"
+msgstr ""
+
+msgid "Tailscale memory"
+msgstr ""
+
+msgid "%d cores"
+msgstr ""
+
+msgid "Tailscale network"
+msgstr ""
+
+msgid "Tailscale service action failed"
+msgstr ""
+
+msgid "Tailscale SSH"
+msgstr ""
+
+msgid "Tailscale to LAN"
+msgstr ""
+
+msgid "Tailscale to WAN"
+msgstr ""
+
+msgid "Task log"
+msgstr ""
+
+msgid "Temp dir"
+msgstr ""
+
+msgid "Testing binary"
+msgstr ""
+
+msgid "The name shown to other tailnet devices and MagicDNS; it does not change the router's system hostname."
+msgstr ""
+
+msgid "This host"
+msgstr ""
+
+msgid "This host will leave the tailnet and need a new login."
+msgstr ""
+
+msgid "Time window in seconds in which repeated daemon exits are counted as crashes."
+msgstr ""
+
+msgid "Topology"
+msgstr ""
+
+msgid "Translate source addresses on forwarded traffic so return packets can get back through this router when the destination network has no route to the tailnet."
+msgstr ""
+
+msgid "Troubleshooting kit"
+msgstr ""
+
+msgid "TUN"
+msgstr ""
+
+msgid "TUN creates a kernel network device for normal routing; Userspace uses a userspace network stack and does not create that device."
+msgstr ""
+
+msgid "TUN interface name"
+msgstr ""
+
+msgid "UDP port"
+msgstr ""
+
+msgid "UDP port used by tailscaled. Set to 0 to choose a port automatically."
+msgstr ""
+
+msgid "Unknown error"
+msgstr ""
+
+msgid "Unmanaged"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Update available"
+msgstr ""
+
+msgid "Uptime"
+msgstr ""
+
+msgid "Use DNS settings supplied by the tailnet. This is separate from accepting subnet routes."
+msgstr ""
+
+msgid "Use exit node"
+msgstr ""
+
+msgid "Userspace"
+msgstr ""
+
+msgid "Verifying"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "View full status"
+msgstr ""
+
+msgid "Wait time in seconds before restarting the daemon after it exits."
+msgstr ""
+
+msgid "Waiting for Tailscale to reconnect"
+msgstr ""
+
+msgid "WAN to Tailscale"
+msgstr ""
+
+msgid "When this device uses an exit node, allow it to access its local LAN directly."
+msgstr ""
+
+msgid "Write daemon and Tailscale command output to the local log."
+msgstr ""
+
+msgid "Zone name"
+msgstr ""
+
+msgid "Binary layout will switch to the selected channel"
+msgstr ""
+
+msgid "Channel switch failed"
+msgstr ""
+
+msgid "Current binary footprint"
+msgstr ""
+
+msgid "Download archive"
+msgstr ""
+
+msgid "Free space in download cache"
+msgstr ""
+
+msgid "Free space in install filesystem"
+msgstr ""
+
+msgid "Free space in temporary filesystem"
+msgstr ""
+
+msgid "Installed version is newer than selected channel; automatic downgrade was refused"
+msgstr ""
+
+msgid "Mirror source"
+msgstr ""
+
+msgid "Official architecture"
+msgstr ""
+
+msgid "Official channel only supports the latest stable version"
+msgstr ""
+
+msgid "Official static Linux update"
+msgstr ""
+
+msgid "Official Tailscale"
+msgstr ""
+
+msgid "Official update failed"
+msgstr ""
+
+msgid "Tailscale CLI is missing"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Update channel"
+msgstr ""
+
+msgid "GitHub build"
+msgstr ""
+
+msgid "Choose local subnet"
+msgstr ""
+
+msgid "Choose exit node"
+msgstr ""
+
+msgid "Could not back up binaries"
+msgstr ""
+
+msgid "Update failed; previous state restored"
+msgstr ""
+
+msgid "Update failed and rollback failed; backup files were kept"
+msgstr ""
+
+msgid "Project repository"
+msgstr ""
+
+msgid "Automatic backup and rollback when space permits"
+msgstr ""
+
+msgid "Health check (s)"
+msgstr ""
+
+msgid "If Tailscale was running before the update, wait up to %s seconds for it to restart; if it has not started by then, automatically restore the backup."
+msgstr ""
+
+msgid "Automatic backup and rollback are disabled."
+msgstr ""
+
+msgid "Scheduled updates check available space when each update runs."
+msgstr ""
+
+msgid "Update failed; no rollback backup was available"
+msgstr ""
+
+msgid "Installed binaries did not pass the version check"
+msgstr ""
+
+msgid "Updated without a rollback backup"
+msgstr ""
+
+msgid "Available space is checked when the update starts."
+msgstr ""
+
+msgid "Space is checked dynamically from the package, installed binaries, and available backup locations when the update runs."
+msgstr ""
+
+msgid "Required space is checked dynamically using the actual download and binary sizes."
+msgstr ""
+
+msgid "Waiting for the Tailscale service"
+msgstr ""
+
+msgid "Insufficient free space for this update"
+msgstr ""
+
+msgid "Install filesystem"
+msgstr ""
+
+msgid "Temporary filesystem"
+msgstr ""
+
+msgid "Total downloaded"
+msgstr ""
+
+msgid "Total uploaded"
+msgstr ""
+
+msgid "Online download"
+msgstr ""
+
+msgid "Manual upload"
+msgstr ""
+
+msgid "GitHub artifacts"
+msgstr ""
+
+msgid "GitLab artifacts"
+msgstr ""
+
+msgid "Matching device download link is being resolved"
+msgstr ""
+
+msgid "A direct archive link is not available for the official channel"
+msgstr ""
+
+msgid "No matching cached download is available"
+msgstr ""
+
+msgid "Download matching device"
+msgstr ""
+
+msgid "Choose the extracted tailscaled binary to upload."
+msgstr ""
+
+msgid "Tailscale daemon binary"
+msgstr ""
+
+msgid "The file is staged in RAM, checked, then written over the installed binary before the service restarts."
+msgstr ""
+
+msgid "Keep a LAN session open during restart; a Tailscale-only session will disconnect."
+msgstr ""
+
+msgid "Upload and install"
+msgstr ""
+
+msgid "Tailscale core uploaded"
+msgstr ""
+
+msgid "Uploading"
+msgstr ""
+
+msgid "Stopping"
+msgstr ""
+
+msgid "Choose the extracted tailscaled binary"
+msgstr ""
+
+msgid "RAM temporary storage is unavailable"
+msgstr ""
+
+msgid "Not enough RAM space for this upload"
+msgstr ""
+
+msgid "File exceeds the 32 MiB upload limit"
+msgstr ""
+
+msgid "Upload chunk failed"
+msgstr ""
+
+msgid "Upload is incomplete"
+msgstr ""
+
+msgid "Could not stop Tailscale before replacing the binary"
+msgstr ""
+
+msgid "Tailscale failed to restart"
+msgstr ""
+
+msgid "Manual upload does not change the online update channel."
+msgstr ""
+
+msgid "e.g. router-01"
+msgstr ""
+
+msgid "0 for automatic selection"
+msgstr ""
+
+msgid "e.g. 127.0.0.1:1080"
+msgstr ""
+
+msgid "e.g. 127.0.0.1:8080"
+msgstr ""
+
+msgid "e.g. root"
+msgstr ""
+
+msgid "e.g. https://headscale.example.com"
+msgstr ""
+
+msgid "Reload network configuration on stop"
+msgstr ""
+
+msgid "Disable this if the WAN port flickers when stopping Tailscale."
+msgstr ""
+
+msgid "Delete Tailscale core binaries"
+msgstr ""
+
+msgid "Delete Tailscale core binaries?"
+msgstr ""
+
+msgid "This will stop Tailscale and remove tailscaled and tailscale from the configured install directory. Existing configuration is kept. Since the service remains enabled, it may reinstall the core automatically the next time the router starts."
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Tailscale binaries deleted."
+msgstr ""
+
+msgid "Another operation is in progress."
+msgstr ""
+
+msgid "Could not stop Tailscale before deleting binaries."
+msgstr ""
+
+msgid "Failed to delete Tailscale binaries."
+msgstr ""

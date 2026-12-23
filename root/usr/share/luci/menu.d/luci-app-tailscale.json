@@ -1,0 +1,92 @@
+{
+	"admin/services/tailscale": {
+		"title": "Tailscale",
+		"order": 60,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/overview": {
+		"title": "Overview",
+		"order": 10,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/nodes": {
+		"title": "Nodes",
+		"order": 20,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/settings": {
+		"title": "Settings",
+		"order": 30,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/network": {
+		"title": "Network",
+		"order": 40,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/update": {
+		"title": "Core",
+		"order": 50,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	},
+	"admin/services/tailscale/logs": {
+		"title": "Logs",
+		"order": 60,
+		"action": {
+			"type": "template",
+			"path": "tailscale/view"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-tailscale"
+			]
+		}
+	}
+}
