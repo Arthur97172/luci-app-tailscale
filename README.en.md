@@ -68,7 +68,7 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 
 - Login status and power controls: enable / disable the Tailscale service and restart it; when not logged in, open the login panel with a login URL and QR code, sign in with an Auth Key, re-authenticate, or log out.
 - Tail IP and hostname with one-click copy; tailnet details, key expiry, DERP latency and online peer count.
-- Live download / upload rates and total traffic; Tailscale process CPU / memory usage and install / temporary filesystem usage.
+- Live download / upload rates and total traffic; Tailscale process CPU / memory usage and disk / temporary space usage.
 - Topology view with this host and online / offline peers; DERP latency measurement.
 - A banner appears when the core is missing, leading directly to the core management page.
 

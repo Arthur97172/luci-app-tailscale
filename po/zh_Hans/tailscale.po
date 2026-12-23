@@ -871,11 +871,17 @@ msgstr "Tailnet"
 msgid "Tailnet status"
 msgstr "Tailnet 状态"
 
-msgid "Tailscale CPU"
-msgstr "Tailscale CPU"
+msgid "CPU usage"
+msgstr "CPU 占用率"
 
-msgid "Tailscale memory"
-msgstr "Tailscale 内存"
+msgid "Memory usage"
+msgstr "内存占用率"
+
+msgid "CPU usage of the tailscaled process; one full CPU core = 100%"
+msgstr "tailscaled 进程 CPU 占用率；单核满载为 100%"
+
+msgid "Resident memory (RSS) used by the tailscaled process"
+msgstr "tailscaled 进程常驻内存（RSS）"
 
 msgid "%d cores"
 msgstr "%d 核"
@@ -1105,11 +1111,14 @@ msgstr "等待 Tailscale 服务就绪"
 msgid "Insufficient free space for this update"
 msgstr "可用空间不足，无法更新"
 
-msgid "Install filesystem"
-msgstr "安装文件系统"
+msgid "Disk usage"
+msgstr "磁盘空间用量"
 
-msgid "Temporary filesystem"
-msgstr "临时文件系统"
+msgid "Temp space usage"
+msgstr "临时空间用量"
+
+msgid "Used %s / %s"
+msgstr "已用 %s / %s"
 
 msgid "Total downloaded"
 msgstr "总下载量"

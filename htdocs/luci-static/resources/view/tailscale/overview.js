@@ -108,8 +108,8 @@ return view.extend({
 			'<svg id="totalTrafficChart" class="traffic-mini-chart" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><g class="traffic-mini-grid"><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="80" x2="600" y2="80"/><line x1="0" y1="120" x2="600" y2="120"/></g>' +
 			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('Performance') + '</h3><div class="perf">' +
-			ring('cpu', '#4cc2ff', _('Tailscale CPU')) + ring('mem', '#7b61ff', _('Tailscale memory')) +
-			ring('install', '#34d399', _('Install filesystem')) + ring('tmp', '#f5a524', _('Temporary filesystem')) + '</div></div>' +
+			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
+			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
 			'<div class="card glass topology-card"><div class="topology-header"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +
 			'<div class="tlegend topology-legend">' +
 			'<span><i class="swd" style="background:var(--ok)"></i>≤100ms</span>' +
@@ -145,8 +145,11 @@ return view.extend({
 		};
 		const spaceRing = (id, space) => {
 			const free = Number(space && space.free_bytes), total = Number(space && space.total_bytes);
-			if (free >= 0 && total > 0)
-				setRing(id, free / total, (free / total * 100).toFixed(1) + '%', common.main.fmtBytes(free), space.path);
+			if (free >= 0 && total > 0) {
+				const used = Math.max(0, total - free), usedText = common.main.fmtBytes(used), totalText = common.main.fmtBytes(total);
+				const title = (space.path ? space.path + ' · ' : '') + _('Used %s / %s').format(usedText, totalText);
+				setRing(id, used / total, (used / total * 100).toFixed(1) + '%', usedText, title);
+			}
 			else
 				setRing(id, 0, '—', _('Unavailable'), '');
 		};
@@ -304,12 +307,12 @@ return view.extend({
 				lastCpu = 0;
 				prevCpuSample = null;
 			}
-			setRing('cpu', lastCpu / 100, st.running ? lastCpu.toFixed(1) + '%' : '0%', _('%d cores').format(coreCount(st)));
+			setRing('cpu', lastCpu / 100, st.running ? lastCpu.toFixed(1) + '%' : '0%', _('%d cores').format(coreCount(st)), _('CPU usage of the tailscaled process; one full CPU core = 100%'));
 			const mt = +st.mem_total || 0, rss = +st.tailscale_mem_kb || 0;
 			if (mt > 0 && st.running)
-				setRing('mem', rss / mt, (Math.max(0, rss / mt) * 100).toFixed(1) + '%', common.main.fmtBytes(rss * 1024));
+				setRing('mem', rss / mt, (Math.max(0, rss / mt) * 100).toFixed(1) + '%', common.main.fmtBytes(rss * 1024), _('Resident memory (RSS) used by the tailscaled process'));
 			else
-				setRing('mem', 0, st.running ? '—' : '0%', st.running ? '—' : '0 B');
+				setRing('mem', 0, st.running ? '—' : '0%', st.running ? '—' : '0 B', _('Resident memory (RSS) used by the tailscaled process'));
 			const spaces = st.disk_spaces || {};
 			spaceRing('install', spaces.install);
 			spaceRing('tmp', spaces.temporary);
