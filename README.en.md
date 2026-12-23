@@ -186,7 +186,7 @@ luci-app-tailscale/
 ## Dependencies
 
 - Runtime: `luci-base`, `rpcd-mod-ucode`, `ucode-mod-fs`, `ucode-mod-uci`, `ucode-mod-ubus`, `ucode-mod-html`, `curl`.
-- Provided by the system: BusyBox, `/etc/init.d/network`, `fw3` or `fw4`, procd.
+- Provided by the system: BusyBox, `/etc/init.d/network`, `firewall4` (`fw4`), procd.
 - Tailscale core: `tailscaled` and `tailscale` must be present in the configured install directory (default `/opt/tailscale`). Install them from the Core update page via the official or custom channel, or use an existing Tailscale package on the system.
 
 ## Building

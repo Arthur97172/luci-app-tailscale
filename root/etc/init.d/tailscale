@@ -97,8 +97,6 @@ ts_router_model() {
 fw_driver() {
 	if command -v fw4 >/dev/null 2>&1; then
 		printf 'fw4'
-	elif command -v fw3 >/dev/null 2>&1; then
-		printf 'fw3'
 	else
 		printf 'none'
 	fi

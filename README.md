@@ -186,7 +186,7 @@ luci-app-tailscale/
 ## 依赖
 
 - 运行时：`luci-base`、`rpcd-mod-ucode`、`ucode-mod-fs`、`ucode-mod-uci`、`ucode-mod-ubus`、`ucode-mod-html`、`curl`。
-- 系统自带：BusyBox、`/etc/init.d/network`、`fw3` 或 `fw4`、procd。
+- 系统自带：BusyBox、`/etc/init.d/network`、`firewall4`（`fw4`）、procd。
 - Tailscale 核心：`tailscaled` 与 `tailscale` 二进制需位于配置的安装目录（默认 `/opt/tailscale`）；可先通过核心更新页面的官方通道或自定义通道下载安装，也可使用系统已有的 Tailscale 包。
 
 ## 编译
