@@ -1589,14 +1589,180 @@ function clearLogs(p) {
 	return { ok: true };
 }
 
+function version_cache_path() {
+	return tmpdir() + '/version-v1';
+}
+
+function read_version_cache() {
+	let s = null;
+	try { s = stat(bindir() + '/tailscaled'); } catch (e) { s = null; }
+	if (s == null || s.mtime == null) return '';
+	let raw = null;
+	try { raw = readfile(version_cache_path()); } catch (e) { raw = null; }
+	if (raw == null) return '';
+	let lines = split(trim(raw), '\n');
+	if (length(lines) < 2) return '';
+	if (trim(lines[0]) != '' + s.mtime) return '';
+	return trim(lines[1]);
+}
+
+function write_version_cache(version) {
+	let first = split(trim('' + (version || '')), '\n');
+	if (length(first) < 1) return '';
+	let v = trim(first[0]);
+	if (v == '') return '';
+	let s = null;
+	try { s = stat(bindir() + '/tailscaled'); } catch (e) { s = null; }
+	if (s == null || s.mtime == null) return '';
+	let td = tmpdir();
+	if (sh('mkdir -p ' + sq(td)).rc != 0) return '';
+	let path = version_cache_path(), tc = clock();
+	let temp = path + '.' + (int(tc[0]) || 0) + '-' + (int(tc[1]) || 0) + '.tmp';
+	try { writefile(temp, '' + s.mtime + '\n' + v + '\n'); } catch (e) { return ''; }
+	if (sh('mv -f ' + sq(temp) + ' ' + sq(path) + ' 2>/dev/null').rc != 0) {
+		try { unlink(temp); } catch (e) {}
+		return '';
+	}
+	return v;
+}
+
+function snapshot_version() {
+	let snap = jread(status_snapshot_path());
+	if (snap == null || snap.status == null || snap.status.version == null) return '';
+	return trim('' + snap.status.version);
+}
+
+function localapi_status() {
+	let sock = sockpath();
+	if (sh('test -S ' + sq(sock) + ' 2>/dev/null').rc != 0) return null;
+	let r = sh('curl -s --unix-socket ' + sq(sock) + ' -m 3 http://local-tailscaled.sock/localapi/v0/status 2>/dev/null');
+	if (r.rc != 0 || trim(r.out) == '') return null;
+	try { return json(r.out); } catch (e) { return null; }
+}
+
+function localapi_short_version(v) {
+	v = trim('' + (v || ''));
+	if (v == '') return '';
+	let token = split(v, ' ')[0];
+	if (match(token, /^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$/)) {
+		let i = rindex(token, '-');
+		if (i > 0) token = substr(token, 0, i);
+	}
+	return token;
+}
+
+function fast_version() {
+	let v = read_version_cache();
+	if (v != '') return v;
+	let sv = snapshot_version();
+	if (sv != '') return write_version_cache(sv);
+	let st = localapi_status();
+	if (st != null) {
+		let lv = localapi_short_version(st.Version);
+		if (lv != '') return write_version_cache(lv);
+	}
+	return '';
+}
+
+function status_user_login(st, uid) {
+	if (uid == null || st.User == null) return '';
+	let u = null;
+	if (st.User[uid] != null) u = st.User[uid];
+	else if (st.User['' + uid] != null) u = st.User['' + uid];
+	if (u == null || u.LoginName == null) return '';
+	return '' + u.LoginName;
+}
+
+function status_row(ip, host, login, os, note) {
+	return (ip || '-') + '\t' + (host || '-') + '\t' + (login || '-') + '\t' + (os || '-') + '\t' + (note || '-');
+}
+
+function format_localapi_status(st) {
+	let state = st.BackendState != null ? '' + st.BackendState : '';
+	if (state == 'NeedsLogin') return 'Logged out.\n';
+	if (state == 'Stopped' || state == 'NoState') return 'Tailscale is stopped.\n';
+	let lines = [];
+	let self = st.Self != null ? st.Self : {};
+	let selfIps = self.TailscaleIPs != null ? self.TailscaleIPs : [];
+	let selfIp = length(selfIps) > 0 ? '' + selfIps[0] : '-';
+	lines[length(lines)] = status_row(selfIp, self.HostName || '', status_user_login(st, self.UserID), self.OS || '', '-');
+	let peers = st.Peer != null ? st.Peer : {};
+	for (let key, pr in peers) {
+		let ips = pr.TailscaleIPs != null ? pr.TailscaleIPs : [];
+		let ip = length(ips) > 0 ? '' + ips[0] : '-';
+		let note = 'offline';
+		if (pr.ExitNode == true) note = 'exit node';
+		else if (pr.Online == true) {
+			let cur = pr.CurAddr != null ? trim('' + pr.CurAddr) : '';
+			let relay = pr.Relay != null ? trim('' + pr.Relay) : '';
+			if (cur != '' && relay == '') note = 'direct ' + cur;
+			else if (relay != '') note = 'relay ' + relay;
+			else note = 'online';
+		}
+		lines[length(lines)] = status_row(ip, pr.HostName || '', status_user_login(st, pr.UserID), pr.OS || '', note);
+	}
+	let out = '';
+	for (let ln in lines) out = out + ln + '\n';
+	if (state != '' && state != 'Running') out = out + 'backend state: ' + state + '\n';
+	return out;
+}
+
+function cli_version() {
+	let vs = sh(sq(bindir() + '/tailscale') + ' version 2>/dev/null');
+	if (vs.rc != 0) return '';
+	let vl = split(trim(vs.out), '\n');
+	if (length(vl) < 1) return '';
+	let v0 = trim(vl[0]);
+	if (v0 == '') return '';
+	let w = write_version_cache(v0);
+	return w != '' ? w : v0;
+}
+
+function tailscale_status_info() {
+	let ver = read_version_cache();
+	let out = { text: '', version: ver };
+	let st = localapi_status();
+	if (st != null) {
+		let lv = localapi_short_version(st.Version);
+		if (out.version == '' && lv != '') {
+			out.version = write_version_cache(lv);
+			if (out.version == '') out.version = lv;
+		}
+		out.text = format_localapi_status(st);
+		return out;
+	}
+	let sock = sockpath(), bin = bindir();
+	if (sh('test -S ' + sq(sock) + ' 2>/dev/null').rc != 0) {
+		if (out.version == '') out.version = snapshot_version();
+		if (out.version == '') out.version = cli_version();
+		out.text = "failed to connect to local tailscaled; it doesn't appear to be running\n";
+		return out;
+	}
+	let cli = sh(sq(bin + '/tailscale') + ' --socket=' + sq(sock) + ' status 2>&1');
+	out.text = cli.out;
+	if (out.version == '') out.version = cli_version();
+	return out;
+}
+
 function getLogs(p) {
 	let n = clean_int(p.lines, 50, 5, 500);
-	let bin = bindir(), td = tmpdir();
-	let lr = sh('tail -n ' + n + ' ' + sq(td + '/daemon.log') + ' 2>/dev/null');
-	let br = sh('tail -n ' + n + ' ' + sq(td + '/backend.log') + ' 2>/dev/null');
-	let st = sh(sq(bin + '/tailscale') + ' --socket=' + sq(sockpath()) + ' status 2>&1');
-	let vs = sh(sq(bin + '/tailscale') + ' version 2>/dev/null');
-	return { logread: lr.out, backend_log: br.out, status: st.out, version: trim(vs.out) };
+	let td = tmpdir();
+	let scope = p.scope == null ? 'all' : '' + p.scope;
+	let out = {};
+	if (scope != 'status') {
+		let lr = sh('tail -n ' + n + ' ' + sq(td + '/daemon.log') + ' 2>/dev/null');
+		let br = sh('tail -n ' + n + ' ' + sq(td + '/backend.log') + ' 2>/dev/null');
+		out.logread = lr.out;
+		out.backend_log = br.out;
+		out.version = fast_version();
+	}
+	if (scope != 'logs') {
+		let st = tailscale_status_info();
+		out.status = st.text;
+		if ((out.version == null || out.version == '') && st.version != null && st.version != '')
+			out.version = st.version;
+	}
+	return out;
 }
 
 function diag(p) {

@@ -443,6 +443,9 @@ msgstr ""
 msgid "Loading nodes"
 msgstr ""
 
+msgid "Loading status"
+msgstr ""
+
 msgid "Loading versions"
 msgstr ""
 

@@ -448,6 +448,9 @@ msgstr "正在加载日志…"
 msgid "Loading nodes"
 msgstr "正在加载节点…"
 
+msgid "Loading status"
+msgstr "正在加载状态…"
+
 msgid "Loading versions"
 msgstr "正在加载版本…"
 

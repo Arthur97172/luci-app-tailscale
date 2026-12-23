@@ -36,20 +36,35 @@ return view.extend({
 		d.innerHTML = common.main.shell('logs', body);
 		const root = d.querySelector('#app');
 		let logRequest = 0;
+		let statusRequest = 0;
+		let statusLoaded = false;
+		let statusInFlight = false;
+		let currentTab = 'run';
+		const statusLoadingText = _('Loading status');
+		const paintVersion = (o) => {
+			const v = ((o && o.version) || '').split('\n')[0];
+			if (v)
+				root.querySelector('#probeVer').textContent = v;
+		};
 		const paintLogs = (o) => {
 			o = o || {};
 			root.querySelector('#log-run').textContent = o.logread || '';
 			root.querySelector('#log-cmd').textContent = o.backend_log || '';
+			paintVersion(o);
+		};
+		const paintStatus = (o) => {
+			o = o || {};
 			root.querySelector('#log-st').textContent = o.status || '';
-			root.querySelector('#probeVer').textContent = (o.version || '').split('\n')[0] || '—';
+			paintVersion(o);
+			statusLoaded = true;
 		};
 		const fetchLogs = (notify) => {
 			const request = ++logRequest;
-			return common.api.getLogs(200).then((o) => {
+			return common.api.getLogs(200, 'logs').then((o) => {
 				if (!root.isConnected || request !== logRequest)
 					return;
 				paintLogs(o);
-				if (notify)
+				if (notify && currentTab !== 'st')
 					common.main.toast(_('Refreshed'));
 			}).catch(() => {
 				if (!root.isConnected || request !== logRequest)
@@ -60,11 +75,35 @@ return view.extend({
 					root.querySelector('#log-run').textContent = '';
 			});
 		};
+		const fetchStatus = (notify) => {
+			const request = ++statusRequest;
+			statusInFlight = true;
+			const el = root.querySelector('#log-st');
+			if (!statusLoaded)
+				el.textContent = statusLoadingText;
+			return common.api.getLogs(200, 'status').then((o) => {
+				if (!root.isConnected || request !== statusRequest)
+					return;
+				statusInFlight = false;
+				paintStatus(o);
+				if (notify && currentTab === 'st')
+					common.main.toast(_('Refreshed'));
+			}).catch(() => {
+				if (!root.isConnected || request !== statusRequest)
+					return;
+				statusInFlight = false;
+				if (el.textContent === statusLoadingText)
+					el.textContent = '';
+				if (notify)
+					common.main.toast(_('Refresh failed'));
+			});
+		};
 		setTimeout(() => {
 			if (!root.isConnected) return;
 			common.main.wire('logs', root);
 			common.login.init(root);
 			const showSeg = (v) => {
+				currentTab = v;
 				const btns = root.querySelectorAll('#logSeg button');
 				for (let i = 0; i < btns.length; i++)
 					btns[i].classList.toggle('on', btns[i].getAttribute('data-l') === v);
@@ -75,7 +114,10 @@ return view.extend({
 			const btns = root.querySelectorAll('#logSeg button');
 			for (let i = 0; i < btns.length; i++)
 				btns[i].addEventListener('click', () => showSeg(btns[i].getAttribute('data-l')));
-			root.querySelector('#logRefresh').addEventListener('click', () => fetchLogs(true));
+			root.querySelector('#logRefresh').addEventListener('click', () => {
+				fetchLogs(true);
+				fetchStatus(true);
+			});
 			root.querySelector('#logClear').addEventListener('click', () => {
 				logRequest++;
 				common.api.clearLogs().then((o) => {
@@ -111,8 +153,11 @@ return view.extend({
 			root.querySelector('#probeStatus').addEventListener('click', () => {
 				showSeg('st');
 				root.querySelector('#log-st').scrollIntoView({ block: 'center' });
+				if (!statusLoaded && !statusInFlight)
+					fetchStatus(false);
 			});
 			fetchLogs(false);
+			fetchStatus(false);
 		}, 0);
 		return d;
 	}

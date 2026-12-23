@@ -28,7 +28,7 @@ const callLogout = rpc.declare({ object: 'tailscale', method: 'logout' });
 const callReauth = rpc.declare({ object: 'tailscale', method: 'reauth', params: ['use_auth_key'] });
 const callPingPeers = rpc.declare({ object: 'tailscale', method: 'pingPeers', params: ['max', 'timeout_s'] });
 const callServiceAction = rpc.declare({ object: 'tailscale', method: 'serviceAction', params: ['action'] });
-const callGetLogs = rpc.declare({ object: 'tailscale', method: 'getLogs', params: ['lines'] });
+const callGetLogs = rpc.declare({ object: 'tailscale', method: 'getLogs', params: ['lines', 'scope'] });
 const callClearLogs = rpc.declare({ object: 'tailscale', method: 'clearLogs' });
 const callRemoveCore = rpc.declare({ object: 'tailscale', method: 'removeCore' });
 const callDiag = rpc.declare({ object: 'tailscale', method: 'diag' });
@@ -148,7 +148,7 @@ const api = baseclass.singleton({
 	reauth(useAuthKey) { return callReauth(useAuthKey ? '1' : '0'); },
 	pingPeers(max, tmo) { return callPingPeers(max, tmo); },
 	service(action) { return callServiceAction(action); },
-	getLogs(n) { return callGetLogs(n); },
+	getLogs(n, scope) { return callGetLogs(n, scope); },
 	clearLogs() { return callClearLogs(); },
 	removeCore() { return callRemoveCore(); },
 	diag() { return callDiag(); }
