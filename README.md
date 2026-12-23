@@ -6,6 +6,8 @@
 
 插件入口显示为「服务 → Tailscale」（`admin/services/tailscale`），默认打开总览页面。
 
+![luci-app-tailscale 界面截图](screenshot.png)
+
 ## 安装
 
 ### 从 Releases 安装
