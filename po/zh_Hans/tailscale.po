@@ -863,7 +863,7 @@ msgid "Tail IPs"
 msgstr "Tail IP"
 
 msgid "Tailnet"
-msgstr "尾网"
+msgstr "Tailnet"
 
 msgid "Tailnet status"
 msgstr "Tailnet 状态"
