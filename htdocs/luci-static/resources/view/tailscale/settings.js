@@ -4,10 +4,16 @@
 
 let saveAction = null;
 let resetAction = null;
+let captureAction = null;
 
 return view.extend({
 	handleSave() {
-		return saveAction ? common.main.stageUci(saveAction()) : Promise.resolve();
+		if (!saveAction)
+			return Promise.resolve();
+		return common.main.stageUci(saveAction()).then(() => {
+			if (captureAction)
+				captureAction();
+		});
 	},
 	handleSaveApply(ev, mode) {
 		return this.handleSave(ev).then(() => common.main.applyUci(mode));
@@ -131,12 +137,18 @@ return view.extend({
 		const root = d.querySelector('#app');
 		const q = (id) => root.querySelector(id);
 		resetAction = null;
-		const initialState = common.main.snapshotFields(root);
-		const initialRouteRows = q('#routeCustomRows').innerHTML;
-		const initialRoutes = {};
-		q('#routeDropdownMenu').querySelectorAll('.route-option-switch').forEach((button) => {
-			initialRoutes[button.getAttribute('data-route-value')] = button.getAttribute('aria-pressed') === 'true';
-		});
+		captureAction = null;
+		let initialState = null, initialRouteRows = '', initialRoutes = {};
+		const captureResetState = () => {
+			initialState = common.main.snapshotFields(root);
+			initialRouteRows = q('#routeCustomRows').innerHTML;
+			const routesState = {};
+			q('#routeDropdownMenu').querySelectorAll('.route-option-switch').forEach((button) => {
+				routesState[button.getAttribute('data-route-value')] = button.getAttribute('aria-pressed') === 'true';
+			});
+			initialRoutes = routesState;
+		};
+		captureResetState();
 		const selectedRouteValues = () => Array.from(q('#routeDropdownMenu').querySelectorAll('.route-option-switch[aria-pressed="true"]')).map((button) => button.getAttribute('data-route-value'));
 		const refreshExitOptions = (status) => {
 			if (!root.isConnected)
@@ -178,6 +190,7 @@ return view.extend({
 			];
 		};
 		saveAction = () => gather();
+		captureAction = captureResetState;
 		setTimeout(() => {
 			if (!root.isConnected)
 				return;

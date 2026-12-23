@@ -39,8 +39,6 @@ const STATUS_CACHE_TTL = 10000;
 const STATUS_POLL_INTERVAL = 1500;
 let activeRoot = null, statusCache = null, statusCacheAt = 0, statusRequest = null, statusRequestFresh = false, statusTimer = null, statusTickTimer = null, statusPollRoot = null, badgeRestarting = false;
 const statusSubscribers = [];
-const ACTION_THEME_VARS = ['--text', '--muted', '--accent', '--accent-soft', '--edge', '--hi', '--glass', '--glass2', '--shadow'];
-let actionObserver = null, actionFooter = null;
 try {
 	const saved = JSON.parse(window.sessionStorage.getItem(STATUS_CACHE_KEY) || 'null');
 	if (saved && saved.status && Number.isFinite(+saved.at)) {
@@ -103,22 +101,6 @@ function fetchStatus(force, forceBackend) {
 		throw e;
 	});
 	return statusRequest;
-}
-
-function clearActionFooter() {
-	if (!actionFooter)
-		return;
-	actionFooter.classList.remove('ts-luci-actions');
-	for (let i = 0; i < ACTION_THEME_VARS.length; i++)
-		actionFooter.style.removeProperty(ACTION_THEME_VARS[i]);
-	actionFooter = null;
-}
-
-function stopActionObserver() {
-	if (actionObserver) {
-		actionObserver.disconnect();
-		actionObserver = null;
-	}
 }
 
 const api = baseclass.singleton({
@@ -371,52 +353,6 @@ const main = baseclass.singleton({
 				mq.addListener(sync);
 		}
 	},
-	styleActions(active, root) {
-		stopActionObserver();
-		clearActionFooter();
-		if (active !== 'settings' && active !== 'network' && active !== 'update' && active !== 'nodes')
-			return;
-		const sync = () => {
-			if (!root || !root.isConnected) {
-				stopActionObserver();
-				clearActionFooter();
-				return;
-			}
-			const view = document.getElementById('view');
-			const main = root.querySelector('.wrap main');
-			const footer = (view && view.querySelector('.cbi-page-actions')) || document.querySelector('.cbi-page-actions');
-			if (footer && main && !root.contains(footer))
-				main.insertAdjacentElement('afterend', footer);
-			if (footer !== actionFooter) {
-				clearActionFooter();
-				actionFooter = footer;
-			}
-			if (!actionFooter)
-				return;
-			actionFooter.classList.add('ts-luci-actions');
-			this.syncActionTheme(root);
-		};
-		sync();
-		const css = document.getElementById('ts-css');
-		if (css && css.addEventListener)
-			css.addEventListener('load', sync, { once: true });
-		if (root && root.isConnected && document.body && typeof MutationObserver !== 'undefined') {
-			actionObserver = new MutationObserver(sync);
-			actionObserver.observe(document.body, { childList: true, subtree: true });
-		}
-	},
-	syncActionTheme(root) {
-		if (!actionFooter || !root)
-			return;
-		const style = window.getComputedStyle(root);
-		for (let i = 0; i < ACTION_THEME_VARS.length; i++) {
-			const name = ACTION_THEME_VARS[i], value = style.getPropertyValue(name).trim();
-			if (value)
-				actionFooter.style.setProperty(name, value);
-			else
-				actionFooter.style.removeProperty(name);
-		}
-	},
 	wire(active, root, status, deferStatus) {
 		root = root || document.getElementById('app');
 		if (!root)
@@ -427,13 +363,10 @@ const main = baseclass.singleton({
 		root.setAttribute('data-theme', luciTheme.mode());
 		if (!themeUnsubscribe && luciTheme.onChange) {
 			themeUnsubscribe = luciTheme.onChange((mode) => {
-				if (activeRoot && activeRoot.isConnected) {
+				if (activeRoot && activeRoot.isConnected)
 					activeRoot.setAttribute('data-theme', mode);
-					this.syncActionTheme(activeRoot);
-				}
 			});
 		}
-		this.styleActions(active, root);
 		this.initTopbar(root);
 		this.startStatusPolling(root);
 		if (deferStatus !== true) this.badges(root, status);

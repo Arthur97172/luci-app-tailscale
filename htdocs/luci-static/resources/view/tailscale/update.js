@@ -5,10 +5,16 @@
 
 let saveAction = null;
 let resetAction = null;
+let captureAction = null;
 
 return view.extend({
 	handleSave() {
-		return saveAction ? common.main.stageUci(saveAction()) : Promise.resolve();
+		if (!saveAction)
+			return Promise.resolve();
+		return common.main.stageUci(saveAction()).then(() => {
+			if (captureAction)
+				captureAction();
+		});
 	},
 	handleSaveApply(ev, mode) {
 		return this.handleSave(ev).then(() => common.main.applyUci(mode));
@@ -126,7 +132,13 @@ return view.extend({
 		const self = this;
 		const q = (id) => root.querySelector(id);
 		resetAction = null;
-		const initialState = common.main.snapshotFields(root, ['dlChannel', 'rollbackSw', 'serviceWaitSeconds', 'dlSrc', 'dlArch', 'dlDir', 'cronSw', 'cronDays', 'cronAt']);
+		captureAction = null;
+		const resetFields = ['dlChannel', 'rollbackSw', 'serviceWaitSeconds', 'dlSrc', 'dlArch', 'dlDir', 'cronSw', 'cronDays', 'cronAt'];
+		let initialState = common.main.snapshotFields(root, resetFields);
+		const captureResetState = () => {
+			initialState = common.main.snapshotFields(root, resetFields);
+		};
+		captureAction = captureResetState;
 		let coreSrc = null, luciSrc = null, currentFile = '', currentResolveKey = '', archResolveKey = '', archTimer = null, activeTask = null, taskTimer = null, manualUploadRequest = null, taskBusy = false, removeBusy = false;
 		const coreBinaryPresent = (status) => !!(status && (status.binary_ok || status.tailscaled_ok || status.tailscale_cli_ok));
 		const syncCoreDeleteButton = () => {

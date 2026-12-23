@@ -4,10 +4,16 @@
 
 let saveAction = null;
 let resetAction = null;
+let captureAction = null;
 
 return view.extend({
 	handleSave() {
-		return saveAction ? common.main.stageUci(saveAction()) : Promise.resolve();
+		if (!saveAction)
+			return Promise.resolve();
+		return common.main.stageUci(saveAction()).then(() => {
+			if (captureAction)
+				captureAction();
+		});
 	},
 	handleSaveApply(ev, mode) {
 		return this.handleSave(ev).then(() => common.main.applyUci(mode));
@@ -70,7 +76,12 @@ return view.extend({
 		const root = d.querySelector('#app');
 		const q = (id) => root.querySelector(id);
 		resetAction = null;
-		const initialState = common.main.snapshotFields(root);
+		captureAction = null;
+		let initialState = common.main.snapshotFields(root);
+		const captureResetState = () => {
+			initialState = common.main.snapshotFields(root);
+		};
+		captureAction = captureResetState;
 		const gatherMain = () => ({ tun: q('#f_tun').value.trim(), mode: q('#f_mode').value });
 		const gatherNetwork = () => ({
 			iface_enabled: q('#t_iface_enabled').checked ? '1' : '0',
