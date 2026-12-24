@@ -30,36 +30,125 @@ return view.extend({
 				n++;
 		return n;
 	},
-	topoSvg(s) {
-		const self = { name: s.hostname || _('This host'), ms: -2, on: true, me: true };
-		const rest = [];
-		for (const p of (s.peers || []).slice(0, 7))
-			rest.push({ name: p.name || p.ip, ms: p.online ? this.latMs(s, p.ip) : -1, on: !!p.online });
-		const all = [self].concat(rest);
-		const shortLabel = (value) => {
-			const text = '' + (value || '');
-			return text.length > 14 ? text.slice(0, 13) + '…' : text;
-		};
-		const cx = 300, cy = 140, rx = 225, ry = 100;
+	topoLabel(value, maxChars) {
+		const text = '' + (value || '');
+		return text.length > maxChars ? text.slice(0, Math.max(1, maxChars - 1)) + '…' : text;
+	},
+	topoLinkPath(sx, sy, px, py, compact) {
+		const f = (v) => v.toFixed(1);
+		if (compact) {
+			const dy = py - sy;
+			return 'M' + f(sx) + ' ' + f(sy) + 'C' + f(sx) + ' ' + f(sy + dy * .45) + ' ' + f(px) + ' ' + f(py - dy * .45) + ' ' + f(px) + ' ' + f(py);
+		}
+		const dx = px - sx;
+		return 'M' + f(sx) + ' ' + f(sy) + 'C' + f(sx + dx * .45) + ' ' + f(sy) + ' ' + f(px - dx * .45) + ' ' + f(py) + ' ' + f(px) + ' ' + f(py);
+	},
+	topoSvg(s, width) {
+		const W = Math.max(220, Math.round(Number(width) || 900));
+		const compact = W < 640;
+		const padX = compact ? 8 : 10;
+		const padY = compact ? 9 : 10;
+		const pillH = compact ? 34 : 38;
+		const pillGap = compact ? 8 : 12;
+		const rowGap = compact ? 8 : 12;
+		const fontName = compact ? 10 : 11;
+		const host = { name: s.hostname || _('This host'), sub: _('This host'), me: true, on: true, dot: 'me', linkCls: '' };
+		const peers = [];
+		for (const p of (s.peers || []).slice(0, 7)) {
+			const ms = p.online ? this.latMs(s, p.ip) : -1;
+			const dot = ms === -1 ? 'off' : ms <= 100 ? 'ok' : ms <= 250 ? 'warn' : 'err';
+			const linkCls = ms === -1 ? ' off' : ms <= 100 ? '' : ms <= 250 ? ' warn' : ' err';
+			peers.push({ name: p.name || p.ip || '', sub: !p.online ? _('Offline') : ms === -2 ? _('Online') : ms + 'ms', on: !!p.online, me: false, dot: dot, linkCls: linkCls });
+		}
+		let H, selfBox, peerBoxes = [];
+		if (compact) {
+			const n = peers.length;
+			const selfW = Math.min(190, W - padX * 2);
+			let cols = 1;
+			if (n === 2)
+				cols = 2;
+			else if (n === 3)
+				cols = 3;
+			else if (n === 4)
+				cols = W >= 520 ? 4 : 2;
+			else if (n > 4)
+				cols = W >= 520 ? 4 : 3;
+			const rows = n ? Math.ceil(n / cols) : 0;
+			const peerW = n ? Math.max(56, Math.floor((W - padX * 2 - (cols - 1) * pillGap) / cols)) : 0;
+			const gridH = rows ? rows * pillH + (rows - 1) * rowGap : 0;
+			const arrowGap = rows ? 16 : 0;
+			const contentH = pillH + arrowGap + gridH;
+			H = Math.max(88, padY * 2 + contentH);
+			const top = (H - contentH) / 2;
+			selfBox = { x: (W - selfW) / 2, y: top + pillH / 2, w: selfW, h: pillH };
+			let y = top + pillH + arrowGap + pillH / 2;
+			for (let r = 0; r < rows; r++) {
+				const count = Math.min(cols, n - r * cols);
+				const rowW = count * peerW + (count - 1) * pillGap;
+				const startX = (W - rowW) / 2;
+				for (let c = 0; c < count; c++)
+					peerBoxes.push({ x: startX + c * (peerW + pillGap), y: y, w: peerW, h: pillH });
+				y += pillH + rowGap;
+			}
+		}
+		else {
+			const n = peers.length;
+			const selfW = Math.min(178, Math.max(132, Math.round(W * 0.17)));
+			const gapX = 28;
+			const rightLimit = W - padX;
+			let cols = 0, rows = 0;
+			if (n) {
+				if (n <= 4) {
+					cols = n;
+					rows = 1;
+				}
+				else {
+					cols = Math.ceil(n / 2);
+					rows = 2;
+				}
+			}
+			const availW = Math.max(0, rightLimit - padX - selfW - gapX);
+			const fitW = cols ? Math.floor((availW - (cols - 1) * pillGap) / cols) : 0;
+			const peerW = Math.min(164, Math.max(96, fitW));
+			const rowMax = cols ? cols * peerW + (cols - 1) * pillGap : 0;
+			const groupW = selfW + (n ? gapX + rowMax : 0);
+			const gridH = rows ? rows * pillH + (rows - 1) * rowGap : 0;
+			H = Math.max(92, Math.max(pillH, gridH) + padY * 2);
+			const startX = Math.max(padX, (W - groupW) / 2);
+			selfBox = { x: startX, y: H / 2, w: selfW, h: pillH };
+			const peerStartX = startX + selfW + gapX;
+			const gridTop = (H - gridH) / 2 + pillH / 2;
+			for (let r = 0; r < rows; r++) {
+				const count = Math.min(cols, n - r * cols);
+				const rowW = count * peerW + (count - 1) * pillGap;
+				const rowX = peerStartX + (rowMax - rowW) / 2;
+				for (let c = 0; c < count; c++)
+					peerBoxes.push({ x: rowX + c * (peerW + pillGap), y: gridTop + r * (pillH + rowGap), w: peerW, h: pillH });
+			}
+		}
 		let h = '';
-		for (let i = 1; i < all.length; i++) {
-			const a = -Math.PI / 2 + (i / all.length) * Math.PI * 2;
-			const x = (cx + rx * Math.cos(a)).toFixed(0), y = (cy + ry * Math.sin(a)).toFixed(0);
-			const ms = all[i].ms;
-			const cls = ms === -1 ? ' off' : ms === -2 ? '' : ms <= 100 ? '' : ms <= 250 ? ' warn' : ' err';
-			h += '<line class="tlink' + cls + '" x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '"/>';
+		const selfCx = selfBox.x + selfBox.w / 2, selfCy = selfBox.y;
+		for (let i = 0; i < peerBoxes.length; i++) {
+			const b = peerBoxes[i];
+			h += '<path class="tlink' + peers[i].linkCls + '" d="' + this.topoLinkPath(selfCx, selfCy, b.x + b.w / 2, b.y, compact) + '"/>';
 		}
-		h += '<circle class="me-pulse" cx="' + cx + '" cy="' + cy + '" r="39"><animate attributeName="r" values="36;52" dur="2.2s" repeatCount="indefinite"/></circle>';
-		h += '<circle class="tnode me" cx="' + cx + '" cy="' + cy + '" r="35"><title>' + common.main.esc(self.name) + '</title></circle><text class="ttxt" x="' + cx + '" y="' + (cy - 1) + '">' + common.main.esc(shortLabel(self.name)) + '</text><text class="tsub" x="' + cx + '" y="' + (cy + 17) + '">' + _('This host') + '</text>';
-		for (let i = 1; i < all.length; i++) {
-			const a = -Math.PI / 2 + (i / all.length) * Math.PI * 2;
-			const x = (cx + rx * Math.cos(a)).toFixed(0), y = (cy + ry * Math.sin(a)).toFixed(0);
-			const sub = !all[i].on ? _('Offline') : all[i].ms === -2 ? _('Online') : all[i].ms + 'ms';
-			h += '<circle class="tnode' + (all[i].on ? ' on' : '') + '" cx="' + x + '" cy="' + y + '" r="31"><title>' + common.main.esc(all[i].name) + '</title></circle>';
-			h += '<text class="ttxt" x="' + x + '" y="' + (+y - 1) + '">' + common.main.esc(shortLabel(all[i].name)) + '</text>';
-			h += '<text class="tsub" x="' + x + '" y="' + (+y + 17) + '">' + common.main.esc(sub) + '</text>';
-		}
-		return h;
+		const pulsePad = 4;
+		h += '<rect class="me-pulse" x="' + (selfBox.x - pulsePad).toFixed(1) + '" y="' + (selfBox.y - selfBox.h / 2 - pulsePad).toFixed(1) + '" width="' + (selfBox.w + pulsePad * 2).toFixed(1) + '" height="' + (selfBox.h + pulsePad * 2).toFixed(1) + '" rx="' + ((selfBox.h + pulsePad * 2) / 2).toFixed(1) + '"/>';
+		const pill = (n, b) => {
+			const cy = b.y, cls = 'tnode' + (n.me ? ' me' : n.on ? ' on' : '');
+			const maxChars = Math.max(4, Math.floor((b.w - 30) / (fontName * .58)));
+			const label = this.topoLabel(n.name, maxChars);
+			const tip = common.main.esc(n.name) + (n.sub ? ' · ' + common.main.esc(n.sub) : '');
+			h += '<g><title>' + tip + '</title>' +
+				'<rect class="' + cls + '" x="' + b.x.toFixed(1) + '" y="' + (cy - b.h / 2).toFixed(1) + '" width="' + b.w.toFixed(1) + '" height="' + b.h.toFixed(1) + '" rx="' + (b.h / 2).toFixed(1) + '"/>' +
+				'<circle class="tdot ' + n.dot + '" cx="' + (b.x + 13).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3"/>' +
+				'<text class="ttxt" x="' + (b.x + 21).toFixed(1) + '" y="' + (cy - 2).toFixed(1) + '">' + common.main.esc(label) + '</text>' +
+				'<text class="tsub" x="' + (b.x + 21).toFixed(1) + '" y="' + (cy + 10).toFixed(1) + '">' + common.main.esc(n.sub) + '</text></g>';
+		};
+		pill(host, selfBox);
+		for (let i = 0; i < peers.length; i++)
+			pill(peers[i], peerBoxes[i]);
+		return { html: h, height: Math.round(H), compact: compact };
 	},
 
 	trafficPath(a, max) {
@@ -134,14 +223,14 @@ return view.extend({
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('Performance') + '</h3><div class="perf">' +
 			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
 			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
-			'<div class="card glass topology-card"><div class="topology-header"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +
+			'<div class="card glass topology-card"><div class="topology-header"><div class="topology-title"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +
+			'<span class="stat-s" id="topoNote"></span></div>' +
 			'<div class="tlegend topology-legend">' +
 			'<span><i class="swd" style="background:var(--ok)"></i>≤100ms</span>' +
 			'<span><i class="swd" style="background:var(--warn)"></i>100–250ms</span>' +
 			'<span><i class="swd" style="background:var(--err)"></i>&gt;250ms</span>' +
 			'<span><i class="swd" style="background:var(--muted)"></i>' + _('Offline') + '</span></div></div>' +
-			'<svg id="topo" width="600" height="280" viewBox="0 0 600 280">' + this.topoSvg(s) + '</svg>' +
-			'<div class="stat-s legend-center" id="topoNote"></div></div></div>';
+			'<svg id="topo" class="topology-graph" viewBox="0 0 600 92" aria-hidden="true"></svg></div></div>';
 		const d = document.createElement('div');
 		d.innerHTML = common.main.shell('overview', body);
 		const root = d.querySelector('#app');
@@ -230,6 +319,40 @@ return view.extend({
 			const period = Math.max(.65, Math.min(2.8, 2.8 / (1 + Math.log1p(Math.max(0, smoothedRate)) / 2.2)));
 			gauge.style.setProperty('--pulse-duration', period.toFixed(2) + 's');
 		};
+		let lastTopoWidth = 0, topoObserver = null;
+		const topoWidth = () => {
+			const svg = root.querySelector('#topo');
+			if (!svg)
+				return 900;
+			const rect = typeof svg.getBoundingClientRect === 'function' ? svg.getBoundingClientRect() : null;
+			let w = rect && rect.width > 0 ? rect.width : (svg.clientWidth || 0);
+			if (!w && svg.parentElement)
+				w = Math.max(0, (svg.parentElement.clientWidth || 0) - 32);
+			return Math.max(220, Math.round(w || 900));
+		};
+		const paintTopo = (st) => {
+			const svg = root.querySelector('#topo');
+			if (!svg)
+				return;
+			const w = topoWidth();
+			lastTopoWidth = w;
+			const out = self.topoSvg(st || {}, w);
+			svg.setAttribute('viewBox', '0 0 ' + w + ' ' + out.height);
+			svg.style.height = out.height + 'px';
+			svg.classList.toggle('compact', out.compact);
+			svg.innerHTML = out.html;
+		};
+		if (typeof ResizeObserver !== 'undefined') {
+			topoObserver = new ResizeObserver(() => {
+				if (!root.isConnected) {
+					topoObserver.disconnect();
+					return;
+				}
+				if (topoWidth() !== lastTopoWidth)
+					paintTopo(current);
+			});
+			topoObserver.observe(root.querySelector('#topo'));
+		}
 		const paintDyn = (st) => {
 			const authRejected = ['NeedsLogin', 'NeedsMachineAuth', 'InUseOtherUser'].includes(st.backend_state);
 			if (st.logged_in) {
@@ -260,7 +383,7 @@ return view.extend({
 			root.querySelector('#tailSub').textContent = current.auth_reconnecting ? _('Waiting for Tailscale to reconnect') : _('DERP latency') + ' ' + self.derpText(st) + ' · ' + self.onlineCount(st) + ' ' + _('online units');
 			root.querySelector('#tailOff .stat-v').textContent = current.auth_reconnecting ? _('Reconnecting') : _('Not logged in');
 			root.querySelector('#tailOff .stat-s').textContent = current.auth_reconnecting ? _('Waiting for Tailscale to reconnect') : _('Click to login');
-			root.querySelector('#topo').innerHTML = self.topoSvg(st);
+			paintTopo(st);
 			const n = (st.peers || []).length;
 			root.querySelector('#topoNote').textContent = n > 7 ? _('Showing 8 of N nodes, see Nodes page').replace('N', '' + (n + 1)) : _('All N nodes shown').replace('N', '' + (n + 1));
 			const rx = +st.rx_bytes || 0, tx = +st.tx_bytes || 0, sampleAt = Date.now();
@@ -554,6 +677,8 @@ return view.extend({
 		unsubscribeStatus = common.main.onStatus((cur) => {
 			if (!root.isConnected) {
 				unsubscribeStatus();
+				if (topoObserver)
+					topoObserver.disconnect();
 				return;
 			}
 			if (busy || loginBusy || root.querySelector('#loginOverlay').classList.contains('login-busy'))
