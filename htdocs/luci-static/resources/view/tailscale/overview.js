@@ -70,6 +70,25 @@ return view.extend({
 		}
 		return d;
 	},
+	trafficScaleMax(peak) {
+		let max = 4;
+		const target = Math.max(0, Number(peak) || 0) * 1.15;
+		while (max < target)
+			max *= 2;
+		return max;
+	},
+	formatTrafficTick(kb) {
+		kb = Number(kb) || 0;
+		if (!kb)
+			return '0';
+		if (kb >= 1048576)
+			return (kb / 1048576).toFixed(1).replace(/\.0$/, '') + ' GB/s';
+		if (kb >= 1024)
+			return (kb / 1024).toFixed(2).replace(/\.?0+$/, '') + ' MB/s';
+		if (kb >= 1)
+			return (kb >= 100 ? kb.toFixed(0) : kb.toFixed(1).replace(/\.0$/, '')) + ' KB/s';
+		return Math.round(kb * 1024) + ' B/s';
+	},
 	render(s) {
 		s = s || {};
 		const hasInitialStatus = Object.keys(s).length > 0;
@@ -105,8 +124,13 @@ return view.extend({
 			'<div class="card glass total-traffic-card" id="totalTrafficCard"><h3>' + common.icons.icon('network') + ' ' + _('Total traffic') + '</h3>' +
 			'<div class="tlegend traffic-values total-traffic-values"><span><i class="swd" style="background:#4cc2ff"></i><span class="traffic-total-arrow" id="totalDownArrow">↓</span> <b id="totalDown">—</b></span>' +
 			'<span><i class="swd" style="background:#7b61ff"></i><span class="traffic-total-arrow" id="totalUpArrow">↑</span> <b id="totalUp">—</b></span></div>' +
-			'<svg id="totalTrafficChart" class="traffic-mini-chart" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><g class="traffic-mini-grid"><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="80" x2="600" y2="80"/><line x1="0" y1="120" x2="600" y2="120"/></g>' +
-			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div></div>' +
+			'<div class="traffic-chart-wrap" id="totalTrafficChartWrap">' +
+			'<div class="traffic-y-axis" id="totalTrafficYAxis" aria-hidden="true"><span style="top:6.25%">—</span><span style="top:28.90625%">—</span><span style="top:51.5625%">—</span><span style="top:74.21875%">—</span><span style="top:96.875%">—</span></div>' +
+			'<div class="traffic-plot"><svg id="totalTrafficChart" class="traffic-mini-chart" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">' +
+			'<g class="traffic-mini-grid"><line x1="0" y1="10" x2="600" y2="10"/><line x1="0" y1="46.25" x2="600" y2="46.25"/><line x1="0" y1="82.5" x2="600" y2="82.5"/><line x1="0" y1="118.75" x2="600" y2="118.75"/><line x1="0" y1="155" x2="600" y2="155"/><line x1="0" y1="10" x2="0" y2="155"/><line x1="200" y1="10" x2="200" y2="155"/><line x1="400" y1="10" x2="400" y2="155"/><line x1="600" y1="10" x2="600" y2="155"/></g>' +
+			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div>' +
+			'<div class="traffic-x-axis" id="totalTrafficXAxis" aria-hidden="true"><span style="left:0">-90s</span><span style="left:33.333%">-60s</span><span style="left:66.667%">-30s</span><span style="left:100%">' + _('Now') + '</span></div>' +
+			'</div></div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('Performance') + '</h3><div class="perf">' +
 			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
 			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
@@ -257,10 +281,14 @@ return view.extend({
 			smoothedUp = smoothedUp * .68 + vu * .32;
 			updateTrafficGauge('#liveGaugeDown', '#rateDown', '#rateDownUnit', vd, smoothedDown);
 			updateTrafficGauge('#liveGaugeUp', '#rateUp', '#rateUpUnit', vu, smoothedUp);
-			let max = 0;
+			let peak = 0;
 			for (let i = 0; i < 60; i++)
-				max = Math.max(max, down[i], up[i]);
-			max = max * 1.15 || 1;
+				peak = Math.max(peak, down[i], up[i]);
+			const max = self.trafficScaleMax(peak);
+			const yLabels = root.querySelectorAll('#totalTrafficYAxis span');
+			const yTicks = [max, max * .75, max * .5, max * .25, 0];
+			for (let i = 0; i < yLabels.length && i < yTicks.length; i++)
+				yLabels[i].textContent = self.formatTrafficTick(yTicks[i]);
 			const dD = self.trafficPath(down, max), dU = self.trafficPath(up, max);
 			const totalDownLine = root.querySelector('#totalDownLine');
 			const totalUpLine = root.querySelector('#totalUpLine');

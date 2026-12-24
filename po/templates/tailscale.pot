@@ -593,6 +593,9 @@ msgstr ""
 msgid "Not measured"
 msgstr ""
 
+msgid "Now"
+msgstr ""
+
 msgid "Not running"
 msgstr ""
 

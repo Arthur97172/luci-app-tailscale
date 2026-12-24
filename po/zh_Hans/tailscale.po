@@ -598,6 +598,9 @@ msgstr "未登录"
 msgid "Not measured"
 msgstr "尚未测量"
 
+msgid "Now"
+msgstr "现在"
+
 msgid "Not running"
 msgstr "未运行"
 
