@@ -125,11 +125,6 @@ return view.extend({
 			'<div class="field">' + this.fieldLabel(_('Daemon socket path'), null, _('Local API socket used by the CLI and LuCI backend; change only if the daemon uses the same path.')) + '<input id="f_socket" value="' + val(M.socket || '') + '"></div>' +
 			'<div class="field">' + this.fieldLabel(_('Temp dir'), null, _('Directory for temporary files and logs; it must be writable and have enough free space.')) + '<input id="f_tmp_dir" value="' + val(M.tmp_dir || '/tmp/tailscale') + '"></div>' +
 			'</div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('doc') + ' ' + _('Log settings') + '</h3>' +
-			this.toggle('t_log_enabled', _('Enable daemon and Tailscale command logs'), on(M.log_enabled), null, _('Write daemon and Tailscale command output to the local log.')) +
-			'<div class="collapse' + (on(M.log_enabled) ? ' open' : '') + '" id="logFields">' +
-			'<div class="field"><label>' + _('Log size limit') + '</label><input id="f_log_limit_kb" inputmode="numeric" value="' + val(M.log_limit_kb || '300') + '"><div class="stat-s setting-desc">' + _('Maximum retained log size in kilobytes; older output is truncated.') + '</div></div>' +
-			this.toggle('t_log_errors_only', _('Keep warnings and errors only'), on(M.log_errors_only), null, _('Keep only warnings and errors in the command log.')) + '</div></div>' +
 			'</div>';
 		const d = document.createElement('div');
 		d.className = 'cbi-map';
@@ -175,9 +170,7 @@ return view.extend({
 					port: q('#f_port').value.trim() || '0', socks5: q('#f_socks5').value.trim(), http_proxy: q('#f_http_proxy').value.trim(),
 					start_delay: q('#f_start_delay').value.trim(), respawn_threshold: q('#f_respawn_threshold').value.trim(),
 					respawn_timeout: q('#f_respawn_timeout').value.trim(), respawn_retry: q('#f_respawn_retry').value.trim(),
-					state_dir: q('#f_state_dir').value.trim(), socket: q('#f_socket').value.trim(), tmp_dir: q('#f_tmp_dir').value.trim(),
-					log_enabled: q('#t_log_enabled').checked ? '1' : '0', log_limit_kb: q('#f_log_limit_kb').value.trim() || '300',
-					log_errors_only: q('#t_log_errors_only').checked ? '1' : '0'
+					state_dir: q('#f_state_dir').value.trim(), socket: q('#f_socket').value.trim(), tmp_dir: q('#f_tmp_dir').value.trim()
 				}],
 				['up', {
 					hostname: hostnameInput.value.trim(), operator: q('#f_operator').value.trim(), login_server: q('#f_login_server').value.trim(),
@@ -244,9 +237,6 @@ return view.extend({
 					e.target.closest('.route-custom-row').querySelector('[data-route-action="add"]').click();
 				}
 			});
-			q('#t_log_enabled').addEventListener('change', (e) => {
-				q('#logFields').classList.toggle('open', e.target.checked);
-			});
 			resetAction = () => {
 				common.main.restoreFields(root, initialState);
 				q('#routeCustomRows').innerHTML = initialRouteRows;
@@ -260,7 +250,6 @@ return view.extend({
 				routeDropdownToggle.setAttribute('aria-expanded', 'false');
 				q('#routeFields').classList.toggle('open', q('#t_advertise_routes').checked);
 				q('#exitNodeFields').classList.toggle('open', q('#t_use_exit_node').checked);
-				q('#logFields').classList.toggle('open', q('#t_log_enabled').checked);
 			};
 			common.api.getStatus(true).then(refreshExitOptions).catch(() => {});
 		}, 0);

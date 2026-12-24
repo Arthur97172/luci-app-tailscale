@@ -2,15 +2,36 @@
 'require view';
 'require tailscale.common as common';
 
+let saveAction = null;
+let resetAction = null;
+let captureAction = null;
+
 return view.extend({
-	handleSaveApply: null,
-	handleSave: null,
-	handleReset: null,
+	handleSave() {
+		if (!saveAction)
+			return Promise.resolve();
+		return common.main.stageUci(saveAction()).then(() => {
+			if (captureAction)
+				captureAction();
+		});
+	},
+	handleSaveApply(ev, mode) {
+		return this.handleSave(ev).then(() => common.main.applyUci(mode));
+	},
+	handleReset() {
+		return resetAction ? (resetAction(), Promise.resolve()) : Promise.resolve();
+	},
 	load() {
-		return Promise.resolve({ loading: true });
+		return common.api.getConfig('main').catch(() => ({})).then((o) => ({
+			loading: true,
+			config: (o && o.config) || {}
+		}));
 	},
 	render(g) {
 		g = g || {};
+		const M = g.config || {};
+		const on = (v) => v === '1' || v === 1 || v === true;
+		const val = (v) => common.main.esc(v == null ? '' : v);
 		const logLoading = g.loading ? _('Loading logs') : '';
 		const body =
 			'<div class="grid" style="gap:14px">' +
@@ -26,6 +47,11 @@ return view.extend({
 			'<pre class="log" id="log-run">' + common.main.esc(g.logread || logLoading) + '</pre>' +
 			'<pre class="log" id="log-cmd" style="display:none">' + common.main.esc(g.backend_log || '') + '</pre>' +
 			'<pre class="log" id="log-st" style="display:none">' + common.main.esc(g.status || '') + '</pre></div>' +
+			'<div class="card glass"><h3>' + common.icons.icon('doc') + ' ' + _('Log settings') + '</h3>' +
+			'<div class="trow"><div class="t"><b>' + _('Enable daemon and Tailscale command logs') + '</b><span class="setting-desc">' + _('Write daemon and Tailscale command output to the local log.') + '</span></div><label class="switch"><input type="checkbox" id="t_log_enabled"' + (on(M.log_enabled) ? ' checked' : '') + '><span class="sw"></span></label></div>' +
+			'<div class="collapse' + (on(M.log_enabled) ? ' open' : '') + '" id="logFields">' +
+			'<div class="field"><label>' + _('Log size limit') + '</label><input id="f_log_limit_kb" inputmode="numeric" value="' + val(M.log_limit_kb || '300') + '"><div class="stat-s setting-desc">' + _('Maximum retained log size in kilobytes; older output is truncated.') + '</div></div>' +
+			'<div class="trow"><div class="t"><b>' + _('Keep warnings and errors only') + '</b><span class="setting-desc">' + _('Keep only warnings and errors in the command log.') + '</span></div><label class="switch"><input type="checkbox" id="t_log_errors_only"' + (on(M.log_errors_only) ? ' checked' : '') + '><span class="sw"></span></label></div></div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('info') + ' ' + _('State collect') + '</h3>' +
 			'<div class="desc">' + _('Troubleshooting kit') + '</div>' +
 			'<table class="tbl"><tr><th>tailscale --version</th><td id="probeVer">' + common.main.esc((g.version || '').split('\n')[0] || '—') + '</td></tr></table>' +
@@ -35,6 +61,18 @@ return view.extend({
 		const d = document.createElement('div');
 		d.innerHTML = common.main.shell('logs', body);
 		const root = d.querySelector('#app');
+		resetAction = null;
+		captureAction = null;
+		let initialState = common.main.snapshotFields(root);
+		const captureResetState = () => {
+			initialState = common.main.snapshotFields(root);
+		};
+		captureAction = captureResetState;
+		saveAction = () => [['main', {
+			log_enabled: root.querySelector('#t_log_enabled').checked ? '1' : '0',
+			log_limit_kb: root.querySelector('#f_log_limit_kb').value.trim() || '300',
+			log_errors_only: root.querySelector('#t_log_errors_only').checked ? '1' : '0'
+		}]];
 		let logRequest = 0;
 		let statusRequest = 0;
 		let statusLoaded = false;
@@ -102,6 +140,14 @@ return view.extend({
 			if (!root.isConnected) return;
 			common.main.wire('logs', root);
 			common.login.init(root);
+			const logEnabled = root.querySelector('#t_log_enabled');
+			logEnabled.addEventListener('change', (e) => {
+				root.querySelector('#logFields').classList.toggle('open', e.target.checked);
+			});
+			resetAction = () => {
+				common.main.restoreFields(root, initialState);
+				root.querySelector('#logFields').classList.toggle('open', root.querySelector('#t_log_enabled').checked);
+			};
 			const showSeg = (v) => {
 				currentTab = v;
 				const btns = root.querySelectorAll('#logSeg button');
