@@ -217,6 +217,9 @@ msgstr "Tailscale 核心已更新"
 msgid "Core missing"
 msgstr "内核不存在"
 
+msgid "Core and environment"
+msgstr "核心与环境"
+
 msgid "Core version"
 msgstr "内核版本"
 
@@ -981,6 +984,9 @@ msgstr "校验中"
 
 msgid "Version"
 msgstr "版本"
+
+msgid "Version and scheduled update"
+msgstr "版本与定时更新"
 
 msgid "View full status"
 msgstr "查看完整状态"

@@ -212,6 +212,9 @@ msgstr ""
 msgid "Core missing"
 msgstr ""
 
+msgid "Core and environment"
+msgstr ""
+
 msgid "Core version"
 msgstr ""
 
@@ -975,6 +978,9 @@ msgid "Verifying"
 msgstr ""
 
 msgid "Version"
+msgstr ""
+
+msgid "Version and scheduled update"
 msgstr ""
 
 msgid "View full status"
