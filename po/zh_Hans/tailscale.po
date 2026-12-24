@@ -106,6 +106,9 @@ msgstr "自动模式由 Tailscale 选择。仅在连接需要 DERP 中继时优�
 msgid "Backend commands"
 msgstr "后端命令"
 
+msgid "Basic info"
+msgstr "基本信息"
+
 msgid "Basic settings"
 msgstr "基本设置"
 
@@ -385,6 +388,9 @@ msgstr "存放目录"
 msgid "Install failed"
 msgstr "安装失败"
 
+msgid "Installation"
+msgstr "安装部署"
+
 msgid "Installed version"
 msgstr "已安装版本"
 
@@ -561,6 +567,9 @@ msgstr "网络接口"
 
 msgid "Network mode"
 msgstr "运行模式"
+
+msgid "Network settings"
+msgstr "网络设置"
 
 msgid "Never expires"
 msgstr "永不过期"
@@ -864,6 +873,9 @@ msgstr "子网路由"
 
 msgid "Subnet routes need approval in the admin console"
 msgstr "子网路由需在控制台批准后生效"
+
+msgid "System resources"
+msgstr "系统资源"
 
 msgid "Tail IP"
 msgstr "本机 Tail IP"

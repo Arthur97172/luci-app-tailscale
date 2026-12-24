@@ -12,7 +12,7 @@
 		}
 	},
 	"admin/services/tailscale/overview": {
-		"title": "Overview",
+		"title": "Basic info",
 		"order": 10,
 		"action": {
 			"type": "template",
@@ -24,8 +24,8 @@
 			]
 		}
 	},
-	"admin/services/tailscale/nodes": {
-		"title": "Nodes",
+	"admin/services/tailscale/settings": {
+		"title": "Network settings",
 		"order": 20,
 		"action": {
 			"type": "template",
@@ -37,8 +37,8 @@
 			]
 		}
 	},
-	"admin/services/tailscale/settings": {
-		"title": "Settings",
+	"admin/services/tailscale/update": {
+		"title": "Installation",
 		"order": 30,
 		"action": {
 			"type": "template",
@@ -50,35 +50,9 @@
 			]
 		}
 	},
-	"admin/services/tailscale/network": {
-		"title": "Network",
-		"order": 40,
-		"action": {
-			"type": "template",
-			"path": "tailscale/view"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-tailscale"
-			]
-		}
-	},
-	"admin/services/tailscale/update": {
-		"title": "Core",
-		"order": 50,
-		"action": {
-			"type": "template",
-			"path": "tailscale/view"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-tailscale"
-			]
-		}
-	},
 	"admin/services/tailscale/logs": {
-		"title": "Logs",
-		"order": 60,
+		"title": "Runtime log",
+		"order": 40,
 		"action": {
 			"type": "template",
 			"path": "tailscale/view"

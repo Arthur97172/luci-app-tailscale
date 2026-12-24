@@ -220,7 +220,7 @@ return view.extend({
 			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div>' +
 			'<div class="traffic-x-axis" id="totalTrafficXAxis" aria-hidden="true"><span style="left:0">-90s</span><span style="left:33.333%">-60s</span><span style="left:66.667%">-30s</span><span style="left:100%">' + _('Now') + '</span></div>' +
 			'</div></div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('Performance') + '</h3><div class="perf">' +
+			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('System resources') + '</h3><div class="perf">' +
 			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
 			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
 			'<div class="card glass topology-card"><div class="topology-header"><div class="topology-title"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +

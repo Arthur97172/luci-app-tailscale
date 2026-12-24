@@ -101,6 +101,9 @@ msgstr ""
 msgid "Backend commands"
 msgstr ""
 
+msgid "Basic info"
+msgstr ""
+
 msgid "Basic settings"
 msgstr ""
 
@@ -380,6 +383,9 @@ msgstr ""
 msgid "Install failed"
 msgstr ""
 
+msgid "Installation"
+msgstr ""
+
 msgid "Installed version"
 msgstr ""
 
@@ -555,6 +561,9 @@ msgid "Network interface"
 msgstr ""
 
 msgid "Network mode"
+msgstr ""
+
+msgid "Network settings"
 msgstr ""
 
 msgid "Never expires"
@@ -858,6 +867,9 @@ msgid "Subnet routes"
 msgstr ""
 
 msgid "Subnet routes need approval in the admin console"
+msgstr ""
+
+msgid "System resources"
 msgstr ""
 
 msgid "Tail IP"

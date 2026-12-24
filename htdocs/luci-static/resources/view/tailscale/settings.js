@@ -41,7 +41,8 @@ return view.extend({
 	render(data) {
 		const cfg = data[0] || {}, st = data[1] || {}, localRoutes = Array.isArray(data[2]) ? data[2] : [];
 		const hasStatus = Object.keys(st).length > 0;
-		const M = cfg.main || {}, U = cfg.up || {};
+		const M = cfg.main || {}, U = cfg.up || {}, N = cfg.network || {};
+		const fa = st.fw_apply || null;
 		const hostnameValue = (U.hostname == null ? '' : '' + U.hostname).trim() || cfg.router_model || '';
 		const hostnamePlaceholder = cfg.router_model || _('e.g. router-01');
 		const on = (v) => v === '1' || v === 1 || v === true;
@@ -96,6 +97,33 @@ return view.extend({
 			'<div class="field">' + this.fieldLabel(_('Operator user'), '--operator', _('Allow this local account to control Tailscale without sudo.')) + '<input id="f_operator" value="' + val(U.operator) + '" placeholder="' + _('e.g. root') + '"></div>' +
 			'<div class="field">' + this.fieldLabel(_('Login server'), '--login-server', _('Control server for this device. Leave empty for the official Tailscale control plane, or enter a Headscale URL.')) + '<input id="f_login_server" value="' + val(U.login_server) + '" placeholder="' + _('e.g. https://headscale.example.com') + '"></div>' +
 			'</div></div>' +
+			'<div class="card glass"><h3>' + common.icons.icon('link') + ' ' + _('Network interface') + '</h3>' +
+			'<div class="tbl-scroll"><table class="tbl"><tr><th>' + _('Interface') + '</th><td>' + val(N.iface_name || 'tailscale') + '</td><th>' + _('Protocol') + '</th><td>' + _('Unmanaged') + '</td></tr>' +
+			'<tr><th>' + _('Device') + '</th><td>' + val(M.tun || 'tailscale0') + '</td><th>' + _('Status') + '</th><td id="ifaceSt">' +
+			(st.fw_iface ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</td></tr></table></div>' +
+			this.toggle('t_iface_enabled', _('Enable network interface'), on(N.iface_enabled), null, _('Create a netifd interface for the Tailscale tunnel device so it can be used by firewall zones.')) +
+			this.toggle('t_reload_network_stop', _('Reload network configuration on stop'), N.reload_network_on_stop == null || on(N.reload_network_on_stop), null, _('Disable this if the WAN port flickers when stopping Tailscale.')) +
+			'<div class="frow"><div class="field">' + this.fieldLabel(_('Interface name'), null, _('OpenWrt logical interface name used to reference the Tailscale link.')) + '<input id="f_iface_name" value="' + val(N.iface_name || 'tailscale') + '"></div>' +
+			'<div class="field">' + this.fieldLabel(_('TUN interface name'), null, _('Name of the tunnel device created by tailscaled; the OpenWrt network device follows this name automatically.')) + '<input id="f_tun" value="' + val(M.tun || 'tailscale0') + '"></div>' +
+			'<div class="field">' + this.fieldLabel(_('Network mode'), null, _('TUN creates a kernel network device for normal routing; Userspace uses a userspace network stack and does not create that device.')) + '<select id="f_mode">' +
+			'<option value="tun"' + (M.mode !== 'userspace' ? ' selected' : '') + '>' + _('TUN') + '</option>' +
+			'<option value="userspace"' + (M.mode === 'userspace' ? ' selected' : '') + '>' + _('Userspace') + '</option></select></div></div></div>' +
+			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Firewall zone') + '</h3>' +
+			'<div class="stat-s fw-state">' + common.main.esc(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + ' · ' +
+			(st.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</div>' +
+			'<div class="frow"><div class="field">' + this.fieldLabel(_('Zone name'), null, _('Firewall zone associated with the Tailscale interface and its input, output, and forwarding policies.')) + '<input id="f_zone_name" value="' + val(N.zone_name || 'tailscale') + '"></div>' +
+			'<div class="field">' + this.fieldLabel(_('On conflict with existing Zone'), null, _('Choose whether applying settings replaces a zone with the same name or leaves the existing zone unchanged.')) + '<select id="f_conflicts">' +
+			'<option value="overwrite"' + (N.conflicts !== 'skip' ? ' selected' : '') + '>' + _('Overwrite') + '</option>' +
+			'<option value="skip"' + (N.conflicts === 'skip' ? ' selected' : '') + '>' + _('Skip') + '</option></select></div></div>' +
+			this.toggle('t_masq', _('Masquerade'), on(N.masq), null, _('Translate source addresses on forwarded traffic so return packets can get back through this router when the destination network has no route to the tailnet.')) +
+			this.toggle('t_mss', _('MSS clamping'), on(N.mss), null, _('Adjust TCP maximum segment size to reduce path-MTU problems across the tunnel.')) +
+			'<div class="stat-s" id="applySt">' + (fa ? _('Result code') + ' ' + common.main.esc(fa.rc) + ' · ' + common.main.esc(fa.at || '') : '') + '</div></div>' +
+			'<div class="card glass"><h3>' + common.icons.icon('network') + ' ' + _('Firewall forwarding') + '</h3>' +
+			this.toggle('t_ts_lan', _('Tailscale to LAN'), on(N.fwd_ts_lan), null, _('Allow tailnet devices to initiate connections to devices on this router\'s LAN.')) +
+			this.toggle('t_lan_ts', _('LAN to Tailscale'), on(N.fwd_lan_ts), null, _('Allow devices on this router\'s LAN to initiate connections to tailnet peers.')) +
+			this.toggle('t_ts_wan', _('Tailscale to WAN'), on(N.fwd_ts_wan), null, _('Allow tailnet devices to forward internet-bound traffic through this router.')) +
+			this.toggle('t_wan_ts', _('WAN to Tailscale'), on(N.fwd_wan_ts), null, _('Allow forwarding from the WAN toward Tailscale. This increases exposure and should only be enabled with an explicit firewall policy.')) +
+			'</div>' +
 			'<div class="card glass network-card"><h3>' + common.icons.icon('network') + ' ' + _('Tailscale network') + '</h3>' +
 			this.toggle('t_accept_dns', _('Accept tailnet DNS'), on(U.accept_dns), '--accept-dns', _('Use DNS settings supplied by the tailnet. This is separate from accepting subnet routes.')) +
 			this.toggle('t_accept_routes', _('Accept subnet routes'), on(U.accept_routes), '--accept-routes', _('Allow this device to install subnet routes advertised by other tailnet nodes. The routes must also be approved by an administrator.')) +
@@ -167,6 +195,7 @@ return view.extend({
 			}
 			return [
 				['main', {
+					tun: q('#f_tun').value.trim(), mode: q('#f_mode').value,
 					port: q('#f_port').value.trim() || '0', socks5: q('#f_socks5').value.trim(), http_proxy: q('#f_http_proxy').value.trim(),
 					start_delay: q('#f_start_delay').value.trim(), respawn_threshold: q('#f_respawn_threshold').value.trim(),
 					respawn_timeout: q('#f_respawn_timeout').value.trim(), respawn_retry: q('#f_respawn_retry').value.trim(),
@@ -179,6 +208,15 @@ return view.extend({
 					shields_up: q('#t_shields_up').checked ? '1' : '0', snat_subnet_routes: q('#t_snat').checked ? '1' : '0',
 					advertise_exit_node: q('#t_advertise_exit').checked ? '1' : '0', exit_node_allow_lan: q('#t_exit_allow_lan').checked ? '1' : '0',
 					stateful_filtering: q('#t_stateful').checked ? '1' : '0', advertise_routes: rs.join(','), exit_node: q('#t_use_exit_node').checked ? q('#exitSel').value : ''
+				}],
+				['network', {
+					iface_enabled: q('#t_iface_enabled').checked ? '1' : '0',
+					iface_name: q('#f_iface_name').value.trim(),
+					zone_name: q('#f_zone_name').value.trim(), zone_enabled: '1', conflicts: q('#f_conflicts').value,
+					reload_network_on_stop: q('#t_reload_network_stop').checked ? '1' : '0',
+					masq: q('#t_masq').checked ? '1' : '0', mss: q('#t_mss').checked ? '1' : '0',
+					fwd_ts_lan: q('#t_ts_lan').checked ? '1' : '0', fwd_lan_ts: q('#t_lan_ts').checked ? '1' : '0',
+					fwd_ts_wan: q('#t_ts_wan').checked ? '1' : '0', fwd_wan_ts: q('#t_wan_ts').checked ? '1' : '0'
 				}]
 			];
 		};
