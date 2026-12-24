@@ -292,14 +292,14 @@ const main = baseclass.singleton({
 		luciTheme.init();
 		const t = luciTheme.mode();
 		const narrow = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
-		return '<div id="app" data-theme="' + t + '"><div class="wrap">' +
-			'<header class="topbar glass"><details class="topbar-details" id="topbarDetails"' + (narrow ? '' : ' open') + '>' +
+		const topbar = active === 'overview' ? '<header class="topbar glass"><details class="topbar-details" id="topbarDetails"' + (narrow ? '' : ' open') + '>' +
 			'<summary class="topbar-summary"><div class="logo">' + icons.icon('logo') + '</div>' +
 			'<a class="title title-link" href="https://console.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale</a>' +
 			'<span class="badge err" id="svcBadge"><span class="dot off" id="svcDot"></span><span id="svcTxt">…</span></span>' +
 			'<span class="topbar-chevron" aria-hidden="true">' + icons.icon('chevron') + '</span></summary>' +
 			'<div class="topbar-body"><span class="badge" id="tsVer">—</span></div>' +
-			'</details></header>' +
+			'</details></header>' : '';
+		return '<div id="app" data-theme="' + t + '"><div class="wrap">' + topbar +
 			'<main>' + body + '</main></div>' +
 			'<div class="overlay" id="loginOverlay"><div class="sheet glass">' +
 			'<div class="sheet-head"><h3>' + icons.icon('qr') + ' ' + _('Login to Tailscale') + '</h3><div class="spacer"></div>' +
