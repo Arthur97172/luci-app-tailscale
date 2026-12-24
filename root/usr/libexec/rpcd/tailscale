@@ -440,6 +440,15 @@ function setConfig(p) {
 	return { ok: true, applied: cleared, deferred: !cleared, fallback_auto: true, derp_preferred_region: '0' };
 }
 
+function display_device_name(host, dns) {
+	let dn = dns != null ? trim('' + dns) : '';
+	if (dn != '') {
+		let label = trim('' + split(dn, '.')[0]);
+		if (label != '') return label;
+	}
+	return host != null ? trim('' + host) : '';
+}
+
 function buildStatus(p) {
 	let bin = bindir();
 	let channel = cfg('update', 'channel', 'custom');
@@ -473,7 +482,8 @@ function buildStatus(p) {
 		let self = st.Self;
 		if (self == null) self = {};
 		if (self.TailscaleIPs != null) res.tail_ips = self.TailscaleIPs;
-		if (self.HostName != null) res.hostname = self.HostName;
+		let selfName = display_device_name(self.HostName, self.DNSName);
+		if (selfName != '') res.hostname = selfName;
 		if (self.KeyExpiry != null) res.key_expiry = self.KeyExpiry;
 		if (self.DNSName != null) {
 			let dp = split(self.DNSName, '.');
@@ -513,7 +523,7 @@ function buildStatus(p) {
 			if (pr.LastSeen != null) ls = pr.LastSeen;
 			if (pr.Relay != null) relay = trim('' + pr.Relay);
 			if (pr.CurAddr != null) curAddr = trim('' + pr.CurAddr);
-			res.peers[length(res.peers)] = { key: nk, name: pr.HostName || '', dns: pr.DNSName || '', ip: pip, os: pr.OS || '', online: online, active: pr.Active == true, direct: (online && curAddr != '' && relay == ''), relay: relay, lastseen: ls, exit_option: pr.ExitNodeOption == true, exit_active: pr.ExitNode == true, approved: appr, pending: pend, rx_bytes: pr.RxBytes || 0, tx_bytes: pr.TxBytes || 0 };
+			res.peers[length(res.peers)] = { key: nk, name: display_device_name(pr.HostName, pr.DNSName), dns: pr.DNSName || '', ip: pip, os: pr.OS || '', online: online, active: pr.Active == true, direct: (online && curAddr != '' && relay == ''), relay: relay, lastseen: ls, exit_option: pr.ExitNodeOption == true, exit_active: pr.ExitNode == true, approved: appr, pending: pend, rx_bytes: pr.RxBytes || 0, tx_bytes: pr.TxBytes || 0 };
 		}
 	}
 	let dev = cfg('main', 'tun', 'tailscale0');
@@ -1685,7 +1695,7 @@ function format_localapi_status(st) {
 	let self = st.Self != null ? st.Self : {};
 	let selfIps = self.TailscaleIPs != null ? self.TailscaleIPs : [];
 	let selfIp = length(selfIps) > 0 ? '' + selfIps[0] : '-';
-	lines[length(lines)] = status_row(selfIp, self.HostName || '', status_user_login(st, self.UserID), self.OS || '', '-');
+	lines[length(lines)] = status_row(selfIp, display_device_name(self.HostName, self.DNSName), status_user_login(st, self.UserID), self.OS || '', '-');
 	let peers = st.Peer != null ? st.Peer : {};
 	for (let key, pr in peers) {
 		let ips = pr.TailscaleIPs != null ? pr.TailscaleIPs : [];
@@ -1699,7 +1709,7 @@ function format_localapi_status(st) {
 			else if (relay != '') note = 'relay ' + relay;
 			else note = 'online';
 		}
-		lines[length(lines)] = status_row(ip, pr.HostName || '', status_user_login(st, pr.UserID), pr.OS || '', note);
+		lines[length(lines)] = status_row(ip, display_device_name(pr.HostName, pr.DNSName), status_user_login(st, pr.UserID), pr.OS || '', note);
 	}
 	let out = '';
 	for (let ln in lines) out = out + ln + '\n';

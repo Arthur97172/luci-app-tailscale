@@ -74,8 +74,6 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 
 ### Network settings
 
-Network settings merges the former Devices and Network tabs into one page. The cards appear in this order: Basic settings, Network interface, Firewall zone, Firewall forwarding, Tailscale network, Daemon and advanced.
-
 - Basic settings: hostname (does not change the router's system hostname), UDP port, upstream SOCKS5 proxy, outbound HTTP proxy listener, operator user, and login server (empty for the official control plane, or a Headscale URL).
 - Network interface: create a netifd interface for the tunnel device (device name adapts automatically in TUN / Userspace mode), configure the logical interface name and TUN interface name, choose TUN / Userspace mode, and handle conflicting interfaces; optionally reload the network configuration when the service stops.
 - Firewall zone: create and attach the Tailscale firewall zone, with zone name and conflict handling.
@@ -85,8 +83,6 @@ Network settings merges the former Devices and Network tabs into one page. The c
 - Configuration and device state are checked before applying; saving applies the configuration and restarts the Tailscale service.
 
 ### Installation
-
-Installation merges the former Nodes and Core tabs into one page; the Node list appears above Core and environment and Version and scheduled update.
 
 - Node list showing this host and all tailnet peers: hostname, IP, OS, online state, last seen time, connection type (P2P direct / DERP relay), latency and the DERP region in use.
 - Search and filters: search by name, IP or OS; filter by All, Direct, Relay, Offline or Subnet routes.
@@ -138,7 +134,7 @@ The Runtime log tab collects log viewing, log settings and status collection.
 
 ## How it works
 
-- Frontend entries are the LuCI JavaScript views under `htdocs/luci-static/resources/view/tailscale/` (overview, settings, update and logs, corresponding to Basic info, Network settings, Installation and Runtime log; the former nodes and network views are merged into update and settings). `tailscale/common.js` provides the shared shell, navigation, theme sync, login panel, confirm dialog, toast and rpcd wrappers; `tailscale/theme.js` detects LuCI light / dark themes; `tailscale/style.css` provides theme-variable-driven styles; `tailscale/vendor/qrcode.js` generates the login QR code locally.
+- Frontend entries are the LuCI JavaScript views under `htdocs/luci-static/resources/view/tailscale/` (overview, settings, update and logs, corresponding to Basic info, Network settings, Installation and Runtime log). `tailscale/common.js` provides the shared shell, navigation, theme sync, login panel, confirm dialog, toast and rpcd wrappers; `tailscale/theme.js` detects LuCI light / dark themes; `tailscale/style.css` provides theme-variable-driven styles; `tailscale/vendor/qrcode.js` generates the login QR code locally.
 - The backend is `root/usr/libexec/rpcd/tailscale` (ucode), exposing `getStatus`, `getConfig`, `setConfig`, `applyNetwork`, `applyUp`, `applyCron`, `getLogin`, `logout`, `reauth`, `serviceAction`, `pingPeers`, `getLogs`, `clearLogs`, `diag` and the core update methods over ubus.
 - `root/usr/libexec/tailscale/update.sh` handles downloading, version comparison, architecture detection, verification, backup, installation, rollback, uninstall cleanup and automatic updates for the core and the LuCI app; `wrapper.sh` captures and truncates daemon logs; `cli-dispatch.sh` intercepts `tailscale update --yes` and hands it to the app's update script.
 - `root/etc/init.d/tailscale` is the procd service script: it starts `tailscaled`, applies UCI and firewall / network settings, handles crash retries, boot delay, TUN / Userspace mode, socket waiting and DERP region preference, and creates or cleans up managed interfaces, zones and forwarding rules as the service starts and stops.
@@ -158,9 +154,7 @@ luci-app-tailscale/
 │   │   └── vendor/qrcode.js                      # local QR code generator
 │   └── view/tailscale/
 │       ├── overview.js                           # Basic info
-│       ├── nodes.js                              # legacy node view (merged into update.js)
 │       ├── settings.js                           # Network settings (including interfaces and firewall)
-│       ├── network.js                            # legacy network view (merged into settings.js)
 │       ├── update.js                             # Installation (node list, core and environment, version and scheduled update)
 │       └── logs.js                               # Runtime log
 ├── po/

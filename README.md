@@ -74,8 +74,6 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 
 ### 网络设置
 
-网络设置将原有的「设备」与「网络」内容合并到同一标签页，卡片顺序为：基本设置、网络接口、防火墙 Zone、防火墙放行、Tailscale 网络、守护与高级。
-
 - 基本设置：主机名（不影响路由器系统主机名）、UDP 端口、SOCKS5 上游代理、出站 HTTP 代理监听地址、Operator 用户、登录服务器（可留空使用官方控制平面，或填写 Headscale 地址）。
 - 网络接口：为隧道设备创建 netifd 接口（TUN / Userspace 模式下自动适配设备名）、配置逻辑接口名与 TUN 接口名、选择 TUN / Userspace 运行模式、处理已有接口冲突；可设置停止时是否重新加载网络配置。
 - 防火墙 Zone：创建并关联 Tailscale 防火墙区域，配置区域名和冲突处理策略。
@@ -85,8 +83,6 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 - 应用前会检查配置与设备状态；保存并应用后会重启 Tailscale 服务使配置生效。
 
 ### 安装部署
-
-安装部署将原有的「节点」与「内核」内容合并到同一标签页；节点列表显示在「核心与环境」与「版本与定时更新」上方。
 
 - 节点列表：显示本机与所有 tailnet 节点的主机名、IP、操作系统、在线状态、最后在线时间、连接方式（P2P 直连 / DERP 中继）、延迟与所使用的 DERP 区域。
 - 搜索与筛选：按名称、IP、操作系统搜索；可按全部、直连、中继、离线、子网路由筛选。
@@ -138,7 +134,7 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 
 ## 工作原理
 
-- 前端入口是 `htdocs/luci-static/resources/view/tailscale/` 下的 LuCI JavaScript 视图（overview、settings、update、logs，分别对应基本信息、网络设置、安装部署、运行日志；原 nodes、network 视图已分别合并到 update、settings）；`tailscale/common.js` 提供公共外壳、导航、主题同步、登录面板、确认框、提示条和 rpcd 调用封装；`tailscale/theme.js` 统一检测 LuCI 亮 / 暗主题；`tailscale/style.css` 提供主题变量驱动的样式；`tailscale/vendor/qrcode.js` 在本地生成登录二维码。
+- 前端入口是 `htdocs/luci-static/resources/view/tailscale/` 下的 LuCI JavaScript 视图（overview、settings、update、logs，分别对应基本信息、网络设置、安装部署、运行日志）；`tailscale/common.js` 提供公共外壳、导航、主题同步、登录面板、确认框、提示条和 rpcd 调用封装；`tailscale/theme.js` 统一检测 LuCI 亮 / 暗主题；`tailscale/style.css` 提供主题变量驱动的样式；`tailscale/vendor/qrcode.js` 在本地生成登录二维码。
 - 后端是 `root/usr/libexec/rpcd/tailscale`（ucode），通过 ubus 暴露 `getStatus`、`getConfig`、`setConfig`、`applyNetwork`、`applyUp`、`applyCron`、`getLogin`、`logout`、`reauth`、`serviceAction`、`pingPeers`、`getLogs`、`clearLogs`、`diag` 以及核心更新相关方法。
 - `root/usr/libexec/tailscale/update.sh` 负责核心与 LuCI 应用的下载、版本比较、架构识别、校验、备份、安装、回滚、卸载清理和自动更新；`wrapper.sh` 负责守护进程日志采集与截断；`cli-dispatch.sh` 拦截 `tailscale update --yes` 并转交给本插件更新脚本。
 - `root/etc/init.d/tailscale` 是 procd 服务脚本：启动 `tailscaled`，应用 UCI 配置与防火墙 / 网络规则，处理崩溃重试、启动延迟、TUN / Userspace 模式、socket 等待和 DERP 区域偏好；服务启动和停止时同步创建或清理受管接口、区域和转发规则。
@@ -158,9 +154,7 @@ luci-app-tailscale/
 │   │   └── vendor/qrcode.js                      # 本地二维码生成
 │   └── view/tailscale/
 │       ├── overview.js                           # 基本信息
-│       ├── nodes.js                              # 旧版节点视图（已合并到 update.js）
 │       ├── settings.js                           # 网络设置（含接口、防火墙）
-│       ├── network.js                            # 旧版网络视图（已合并到 settings.js）
 │       ├── update.js                             # 安装部署（节点列表、核心与环境、版本与定时更新）
 │       └── logs.js                               # 运行日志
 ├── po/
