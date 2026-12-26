@@ -883,26 +883,44 @@ core_finish() {
 }
 
 core_cli_running() {
-	if command -v pgrep >/dev/null 2>&1; then
-		pgrep -x tailscale >/dev/null 2>&1
-	else
-		pidof tailscale >/dev/null 2>&1
-	fi
+	local bin pid comm cmd exe
+	bin="$(ts_uci_get main bin_dir "$TS_DEF_BIN")"
+	while [ "$bin" != "/" ] && [ "${bin%/}" != "$bin" ]; do
+		bin="${bin%/}"
+	done
+	[ -n "$bin" ] || bin="$TS_DEF_BIN"
+	for pid in /proc/[0-9]*; do
+		[ -r "$pid/comm" ] || continue
+		comm="$(cat "$pid/comm" 2>/dev/null)"
+		[ "$comm" = "tailscale" ] || continue
+		cmd="$(tr '\000' ' ' <"$pid/cmdline" 2>/dev/null)"
+		case "$cmd" in
+			"$bin/tailscale "*|"$bin/tailscale") return 0 ;;
+		esac
+		exe="$(readlink "$pid/exe" 2>/dev/null)"
+		case "$exe" in
+			"$bin/tailscale"|"$bin/tailscale (deleted)"|"$bin/tailscaled"|"$bin/tailscaled (deleted)") return 0 ;;
+		esac
+	done
+	return 1
 }
 
 core_stop_for_update() {
-	local init="$1" timeout="${2:-30}" waited=0
+	local init="$1" timeout="${2:-30}" wait_cli="${3:-1}" waited=0
 	if ts_running; then
 		TS_STOP_KEEP_CONFIG=1 TS_STOP_RELOAD_NETWORK=0 TS_STOP_SKIP_WORKER=1 "$init" stop >/dev/null 2>&1 || :
 	fi
 	while [ "$waited" -lt "$timeout" ]; do
-		if ! ts_running && ! core_cli_running; then
+		if ! ts_running && { [ "$wait_cli" != "1" ] || ! core_cli_running; }; then
 			return 0
 		fi
 		sleep 1
 		waited=$((waited + 1))
 	done
-	if ts_running || core_cli_running; then
+	if ts_running; then
+		return 1
+	fi
+	if [ "$wait_cli" = "1" ] && core_cli_running; then
 		return 1
 	fi
 	return 0
@@ -937,7 +955,7 @@ core_remove() {
 		return 1
 	fi
 	init="${TS_SELF_INIT:-/etc/init.d/tailscale}"
-	if ! core_stop_for_update "$init" 30; then
+	if ! core_stop_for_update "$init" 20 0; then
 		ts_unlock "$dir/download"
 		printf 'service_stop_fail'
 		return 1

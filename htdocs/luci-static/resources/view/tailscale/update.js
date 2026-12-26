@@ -1156,7 +1156,7 @@ return view.extend({
 						st = Object.assign({}, st, { binary_ok: false, tailscaled_ok: false, tailscale_cli_ok: false });
 						renderBinaryRow(st);
 						common.main.toast(_('Tailscale binaries deleted.'));
-						common.api.getStatus(true).then(applyStatus).catch(() => {});
+						setTimeout(() => { if (root.isConnected) location.reload(); }, 1000);
 					}).catch((error) => {
 						const code = error && error.message;
 						common.main.toast(code === 'busy' ? _('Another operation is in progress.') : code === 'service_stop_fail' ? _('Could not stop Tailscale before deleting binaries.') : _('Failed to delete Tailscale binaries.'));

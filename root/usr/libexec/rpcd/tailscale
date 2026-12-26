@@ -1615,11 +1615,27 @@ function serviceAction(p) {
 	return { accepted: true };
 }
 
+function upload_lock_stale(lock) {
+	let owner = '';
+	try { owner = trim(readfile(lock + '/id')); } catch (e) {}
+	if (owner != null && owner != '') return false;
+	let now = sh('date +%s 2>/dev/null');
+	let stamp = sh('date -r ' + sq(lock) + ' +%s 2>/dev/null');
+	if (stamp.rc != 0) return false;
+	let age = (int(trim(now.out)) || 0) - (int(trim(stamp.out)) || 0);
+	return age > 10;
+}
+
 function removeCore(p) {
 	let lock = op_lock_take(), uploadLock = manual_upload_lock();
 	if (lock == null)
 		return { ok: false, busy: true, error: 'busy' };
-	if (sh('mkdir -p ' + sq(manual_upload_root()) + ' && mkdir ' + sq(uploadLock) + ' 2>/dev/null').rc != 0) {
+	let uploadReady = sh('mkdir -p ' + sq(manual_upload_root()) + ' && mkdir ' + sq(uploadLock) + ' 2>/dev/null').rc == 0;
+	if (!uploadReady && upload_lock_stale(uploadLock)) {
+		sh('rm -rf ' + sq(uploadLock));
+		uploadReady = sh('mkdir ' + sq(uploadLock) + ' 2>/dev/null').rc == 0;
+	}
+	if (!uploadReady) {
 		op_lock_release(lock);
 		return { ok: false, busy: true, error: 'busy' };
 	}
