@@ -63,31 +63,31 @@ return view.extend({
 		let H, selfBox, peerBoxes = [];
 		if (compact) {
 			const n = peers.length;
-			const selfW = Math.min(190, W - padX * 2);
 			let cols = 1;
 			if (n === 2)
 				cols = 2;
 			else if (n === 3)
-				cols = 3;
+				cols = W >= 480 ? 3 : 2;
 			else if (n === 4)
 				cols = W >= 520 ? 4 : 2;
 			else if (n > 4)
-				cols = W >= 520 ? 4 : 3;
+				cols = W >= 520 ? 4 : 2;
 			const rows = n ? Math.ceil(n / cols) : 0;
-			const peerW = n ? Math.max(56, Math.floor((W - padX * 2 - (cols - 1) * pillGap) / cols)) : 0;
+			const fitW = n ? Math.floor((W - padX * 2 - (cols - 1) * pillGap) / cols) : W - padX * 2;
+			const boxW = Math.max(56, Math.min(190, fitW));
 			const gridH = rows ? rows * pillH + (rows - 1) * rowGap : 0;
 			const arrowGap = rows ? 16 : 0;
 			const contentH = pillH + arrowGap + gridH;
 			H = Math.max(88, padY * 2 + contentH);
 			const top = (H - contentH) / 2;
-			selfBox = { x: (W - selfW) / 2, y: top + pillH / 2, w: selfW, h: pillH };
+			selfBox = { x: (W - boxW) / 2, y: top + pillH / 2, w: boxW, h: pillH };
 			let y = top + pillH + arrowGap + pillH / 2;
 			for (let r = 0; r < rows; r++) {
 				const count = Math.min(cols, n - r * cols);
-				const rowW = count * peerW + (count - 1) * pillGap;
+				const rowW = count * boxW + (count - 1) * pillGap;
 				const startX = (W - rowW) / 2;
 				for (let c = 0; c < count; c++)
-					peerBoxes.push({ x: startX + c * (peerW + pillGap), y: y, w: peerW, h: pillH });
+					peerBoxes.push({ x: startX + c * (boxW + pillGap), y: y, w: boxW, h: pillH });
 				y += pillH + rowGap;
 			}
 		}

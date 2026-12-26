@@ -276,6 +276,9 @@ const main = baseclass.singleton({
 	},
 	ensureCss() {
 		this.ensureViewport();
+		const body = document.body;
+		if (body && (body.className || '').indexOf('logged-in') !== -1 && !body.classList.contains('logged-in'))
+			body.classList.add('logged-in');
 		if (document.getElementById('ts-css'))
 			return;
 		for (const l of document.querySelectorAll('link[rel="stylesheet"]'))
