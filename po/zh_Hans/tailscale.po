@@ -88,9 +88,6 @@ msgstr "应用超时，请检查状态"
 msgid "Arch"
 msgstr "架构"
 
-msgid "Use auto to detect the architecture, or specify it manually, for example x86_64 or mips-hardfloat."
-msgstr "auto 自动识别，或手动指定，例如 x86_64 或 mips-hardfloat。"
-
 msgid "At time"
 msgstr "执行时间"
 
@@ -346,9 +343,6 @@ msgstr "启动任务失败"
 
 msgid "File"
 msgstr "文件"
-
-msgid "File list"
-msgstr "文件列表"
 
 msgid "Filter forwarded traffic using connection state tracking."
 msgstr "根据连接状态跟踪过滤转发流量。"

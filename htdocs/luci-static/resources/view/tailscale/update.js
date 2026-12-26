@@ -159,8 +159,7 @@ return view.extend({
 			'<div id="customFields"><div class="frow">' +
 			'<div class="field"><label>' + _('Mirror source') + '</label><select id="dlSrc">' + sourceOptions.map((x, i) => '<option value="' + common.main.esc(x) + '"' + (i === 0 ? ' selected' : '') + '>' + common.main.esc(sourceLabel(x)) + '</option>').join('') + '</select></div>' +
 			'<div class="field"><label>' + _('Version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div>' +
-			'<div class="field"><label>' + _('File list') + '</label><select id="dlFile"><option value="">' + _('Loading files') + '</option></select></div>' +
-			'<div class="field"><label>' + _('Arch') + '</label><input id="dlArch" value="' + val(Up.arch || 'auto') + '" placeholder="' + _('Auto') + '"><div class="stat-s arch-note">' + _('Use auto to detect the architecture, or specify it manually, for example x86_64 or mips-hardfloat.') + '</div></div></div></div>' +
+			'</div></div>' +
 			'<div class="frow update-action-row"><div class="field"><label>' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
 			'<div class="field update-action"><button type="button" class="btn primary install-btn" id="dlBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button><div class="stat-s space-note" id="dlSpaceHint"></div></div></div>' +
 			'<div class="card inset" id="officialInfo" style="display:none"><h4>' + _('Official static Linux update') + '</h4>' +
@@ -306,13 +305,13 @@ return view.extend({
 		};
 		resetAction = null;
 		captureAction = null;
-		const resetFields = ['dlChannel', 'rollbackSw', 'serviceWaitSeconds', 'dlSrc', 'dlArch', 'dlDir', 'cronSw', 'cronDays', 'cronAt'];
+		const resetFields = ['dlChannel', 'rollbackSw', 'serviceWaitSeconds', 'dlSrc', 'dlDir', 'cronSw', 'cronDays', 'cronAt'];
 		let initialState = common.main.snapshotFields(root, resetFields);
 		const captureResetState = () => {
 			initialState = common.main.snapshotFields(root, resetFields);
 		};
 		captureAction = captureResetState;
-		let coreSrc = null, luciSrc = null, currentFile = '', currentResolveKey = '', archResolveKey = '', archTimer = null, activeTask = null, taskTimer = null, manualUploadRequest = null, taskBusy = false, removeBusy = false;
+		let coreSrc = null, luciSrc = null, customSizeKey = '', activeTask = null, taskTimer = null, manualUploadRequest = null, taskBusy = false, removeBusy = false;
 		const coreBinaryPresent = (status) => !!(status && (status.binary_ok || status.tailscaled_ok || status.tailscale_cli_ok));
 		const syncCoreDeleteButton = () => {
 			const button = q('#deleteCore');
@@ -456,24 +455,34 @@ return view.extend({
 			if (official) setChannelLabel('official', official.info && official.info.download_bytes);
 		};
 		const fileSizeCache = {};
-		let customSizeKey = '';
-		const customSizeFile = () => selectedChannel() === 'custom' && q('#dlFile').value || 'auto';
 		const updateCustomSize = () => {
-			const source = selectedMirror(), file = customSizeFile();
-			if (!source) return;
-			const key = source + '|' + file;
+			const source = selectedMirror();
+			if (!source || selectedChannel() === 'official') return;
+			const version = q('#dlVer').value;
+			if (!version) {
+				customSizeKey = '';
+				setChannelLabel('custom', 0);
+				return;
+			}
+			const key = source + '|' + version;
 			if (key === customSizeKey) return;
 			customSizeKey = key;
-			setChannelLabel('custom', fileSizeCache[key]);
-			if (fileSizeCache[key]) return;
-			withTimeout(() => common.api.getFileSize(source, file), SOURCE_TIMEOUT).then((r) => {
-				if (r && r.ok && r.bytes > 0) fileSizeCache[key] = r.bytes;
-				if (customSizeKey === key && root.isConnected) setChannelLabel('custom', fileSizeCache[key]);
-			}).catch(() => {});
-		};
-		const selectFile = (file) => {
-			q('#dlFile').value = file;
-			updateCustomSize();
+			setChannelLabel('custom', 0);
+			resolveSourceFile('tailscale', source, version, 'auto', 'auto').then((r) => {
+				if (customSizeKey !== key || !root.isConnected) return;
+				if (!r || !r.ok || !r.file) return;
+				const fileKey = source + '|' + r.file;
+				if (fileSizeCache[fileKey]) {
+					setChannelLabel('custom', fileSizeCache[fileKey]);
+					return;
+				}
+				return withTimeout(() => common.api.getFileSize(source, r.file), SOURCE_TIMEOUT).then((size) => {
+					if (size && size.ok && size.bytes > 0) fileSizeCache[fileKey] = size.bytes;
+					if (customSizeKey === key && root.isConnected) setChannelLabel('custom', fileSizeCache[fileKey]);
+				});
+			}).catch(() => {
+				if (customSizeKey === key) customSizeKey = '';
+			});
 		};
 		const updateMatchedDownload = () => {
 			const id = ++matchedLinkRequestId;
@@ -529,9 +538,8 @@ return view.extend({
 				q('#newVer').textContent = '—';
 				q('#newSub').textContent = message || (ent.name ? _('No versions available') : _('No sources available'));
 				q('#dlVer').innerHTML = optionMarkup(_('No versions available'));
-				q('#dlFile').innerHTML = optionMarkup(_('No files available'));
-				currentFile = '';
-				currentResolveKey = '';
+				customSizeKey = '';
+				setChannelLabel('custom', 0);
 				if (selectedChannel() === 'official') updateOfficialInfo({});
 				updateMatchedDownload();
 				return;
@@ -549,96 +557,18 @@ return view.extend({
 			paintVersions();
 			updateMatchedDownload();
 		};
-		const paintFiles = () => {
-			const ent = entryFor(), version = q('#dlVer').value;
-			const fileMap = ent.files || {};
-			const hasFiles = Object.prototype.hasOwnProperty.call(fileMap, version);
-			const files = hasFiles ? fileMap[version] || [] : [];
-			const fileSelect = q('#dlFile');
-			const previous = fileSelect.value;
-			if (!hasFiles) {
-				fileSelect.innerHTML = optionMarkup(_('Loading files'));
-				fileSelect.disabled = true;
-				return;
-			}
-			fileSelect.disabled = false;
-			fileSelect.innerHTML = files.map((x) => '<option value="' + common.main.esc(x) + '">' + common.main.esc(x) + '</option>').join('');
-			let chosen = files.includes(previous) ? previous : '';
-			if (!chosen && Up.file && Up.file !== 'auto' && files.includes(Up.file)) chosen = Up.file;
-			if (!chosen && currentFile && files.includes(currentFile)) chosen = currentFile;
-			const arch = q('#dlArch').value.trim().toLowerCase();
-			if (!chosen && arch && arch !== 'auto') chosen = files.find((x) => x.toLowerCase().indexOf(arch) >= 0) || '';
-			if (!chosen) chosen = files[0] || '';
-			selectFile(chosen);
-			if (files.length === 0) {
-				fileSelect.innerHTML = '<option value="">' + _('No files available') + '</option>';
-				fileSelect.disabled = true;
-			}
-		};
-		const chooseFileForArch = () => {
-			const source = q('#dlSrc').value, version = q('#dlVer').value;
-			const fileMap = entryFor().files || {};
-			if (!Object.prototype.hasOwnProperty.call(fileMap, version)) return;
-			const files = fileMap[version] || [];
-			const rawArch = q('#dlArch').value.trim();
-			const arch = rawArch.toLowerCase();
-			clearTimeout(archTimer);
-			currentResolveKey = '';
-			if (!arch || arch === 'auto') {
-				archResolveKey = '';
-				if (currentFile && files.includes(currentFile)) selectFile(currentFile);
-				return;
-			}
-			const direct = files.find((x) => x.toLowerCase().indexOf(arch) >= 0);
-			if (direct) {
-				archResolveKey = '';
-				currentFile = direct;
-				selectFile(direct);
-				return;
-			}
-			const key = source + '|' + version + '|' + rawArch;
-			archResolveKey = key;
-			archTimer = setTimeout(() => resolveSourceFile('tailscale', source, version, 'auto', rawArch).then((r) => {
-				if (archResolveKey !== key || !root.isConnected) return;
-				if (r && r.ok && files.includes(r.file)) {
-					currentFile = r.file;
-					selectFile(r.file);
-				}
-			}).catch(() => {}), 250);
-		};
-		const resolveCurrentFile = () => {
-			const source = q('#dlSrc').value, version = q('#dlVer').value;
-			const files = (entryFor().files || {})[version] || [];
-			if (selectedChannel() === 'official' || !source || !version || files.length === 0) return;
-			clearTimeout(archTimer);
-			archResolveKey = '';
-			const arch = q('#dlArch').value.trim() || 'auto';
-			const key = source + '|' + version + '|' + arch;
-			if (currentResolveKey === key) return;
-			currentResolveKey = key;
-			resolveSourceFile('tailscale', source, version, 'auto', arch).then((r) => {
-				if (currentResolveKey !== key || !root.isConnected) return;
-				currentFile = r && r.ok ? r.file : '';
-				paintFiles();
-			}).catch(() => { if (currentResolveKey === key) currentResolveKey = ''; });
-		};
-		const cancelFileResolve = () => {
-			clearTimeout(archTimer);
-			archResolveKey = '';
-			currentResolveKey = '';
-		};
 		const loadSelectedVersionFiles = (source, version) => {
-			paintFiles();
 			return loadVersionFiles('tailscale', source, version).then((files) => {
 				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
-					paintFiles();
-					resolveCurrentFile();
+					updateMatchedDownload();
+					updateCustomSize();
 				}
 				return files;
-			}).catch((e) => {
+			}).catch(() => {
 				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
-					q('#dlFile').innerHTML = optionMarkup(e && e.message === 'timeout' ? _('Request timed out') : _('No files available'));
-					q('#dlFile').disabled = true;
+					q('#matchedDownload').style.display = 'none';
+					q('#matchedDownloadState').textContent = _('No matching cached download is available');
+					updateCustomSize();
 				}
 				return [];
 			});
@@ -648,13 +578,15 @@ return view.extend({
 			const versionSelect = q('#dlVer'), previous = versionSelect.value;
 			if (tags.length === 0) {
 				versionSelect.innerHTML = optionMarkup(_('No versions available'));
-				q('#dlFile').innerHTML = optionMarkup(_('No files available'));
+				customSizeKey = '';
+				setChannelLabel('custom', 0);
 				return;
 			}
 			versionSelect.innerHTML = tags.map((tag, i) => '<option value="' + common.main.esc(tag) + '">' + common.main.esc(tag) + (i === 0 ? ' (' + _('Latest') + ')' : '') + '</option>').join('');
 			const wanted = tags.includes(previous) ? previous : Up.version && Up.version !== 'latest' && tags.includes(Up.version) ? Up.version : tags[0] || '';
 			versionSelect.value = wanted;
 			loadSelectedVersionFiles(ent.name, wanted);
+			updateCustomSize();
 		};
 		const paintLuci = (message) => {
 			const list = (luciSrc && luciSrc.sources) || [];
@@ -688,8 +620,8 @@ return view.extend({
 				entry.files = entry.files || {};
 				entry.files[version] = result.files;
 				if (proj === 'tailscale' && q('#dlSrc').value === source && q('#dlVer').value === version) {
-					paintFiles();
 					updateMatchedDownload();
+					updateCustomSize();
 				}
 				if (proj === 'luci-app-tailscale') paintLuci();
 				return result.files;
@@ -774,15 +706,12 @@ return view.extend({
 		const loadCoreSource = (source, force) => {
 			if (!source) return Promise.resolve();
 			const requestId = ++coreRequestId;
-			currentFile = '';
-			currentResolveKey = '';
-			archResolveKey = '';
-			clearTimeout(archTimer);
+			customSizeKey = '';
 			coreSrc = { sources: [] };
 			q('#newVer').textContent = '…';
 			q('#newSub').textContent = _('Loading versions');
 			q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
-			q('#dlFile').innerHTML = optionMarkup(_('Loading files'));
+			if (source !== 'official') setChannelLabel('custom', 0);
 			if (source === 'official') {
 				return requestOfficialSource(force).then((o) => {
 					if (requestId !== coreRequestId || !root.isConnected) return;
@@ -803,7 +732,6 @@ return view.extend({
 					q('#dlSrc').value = result.mirror;
 					if (mirrorChanged) loadLuciSource(result.mirror, force);
 					coreSrc = result.data;
-					currentFile = '';
 					updateLatest();
 				},
 				(e) => {
@@ -852,11 +780,12 @@ return view.extend({
 			resolvedFileRequests = {};
 			if (proj === 'tailscale') {
 				removeSourceCache('tailscale', source);
+				customSizeKey = '';
 				coreSrc = { sources: [] };
 				q('#newVer').textContent = '…';
 				q('#newSub').textContent = _('Loading versions');
 				q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
-				q('#dlFile').innerHTML = optionMarkup(_('Loading files'));
+				if (source !== 'official') setChannelLabel('custom', 0);
 				updateMatchedDownload();
 			}
 			else {
@@ -886,7 +815,8 @@ return view.extend({
 		const updateValues = () => ({
 			channel: selectedChannel(),
 			source_order: mirrorOrder(selectedMirror()).join(' '),
-			arch: q('#dlArch').value.trim() || 'auto',
+			arch: 'auto',
+			file: 'auto',
 			auto_rollback: q('#rollbackSw').checked ? '1' : '0',
 			service_wait_seconds: serviceWaitSeconds()
 		});
@@ -1276,6 +1206,7 @@ return view.extend({
 				q('#officialInfo').style.display = official ? '' : 'none';
 				syncSpaceControls();
 				updateMatchedDownload();
+				updateCustomSize();
 			};
 			syncChannelView();
 			q('#dlChannel').addEventListener('change', () => {
@@ -1286,35 +1217,32 @@ return view.extend({
 			q('#rollbackSw').addEventListener('change', syncSpaceControls);
 			q('#serviceWaitSeconds').addEventListener('change', () => { q('#serviceWaitSeconds').value = serviceWaitSeconds(); syncSpaceControls(); });
 			q('#dlSrc').addEventListener('change', () => {
-				updateCustomSize();
 				updateMatchedDownload();
 				loadCoreSource(selectedSource());
 				loadLuciSource(selectedMirror());
 			});
-			q('#dlVer').addEventListener('change', () => { loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value); updateMatchedDownload(); });
-			q('#dlFile').addEventListener('pointerdown', cancelFileResolve);
-			q('#dlFile').addEventListener('keydown', cancelFileResolve);
-			q('#dlFile').addEventListener('change', () => {
-				cancelFileResolve();
-				currentFile = q('#dlFile').value;
+			q('#dlVer').addEventListener('change', () => {
+				loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value);
+				updateMatchedDownload();
 				updateCustomSize();
 			});
-			q('#dlArch').addEventListener('input', chooseFileForArch);
 			q('#checkBtn').addEventListener('click', () => refreshSource('tailscale'));
 			q('#luciCheck').addEventListener('click', () => refreshSource('luci-app-tailscale'));
 			q('#dlBtn').addEventListener('click', () => {
-				const official = selectedChannel() === 'official';
 				const source = selectedSource();
 				const version = q('#dlVer').value;
-				const file = official ? 'auto' : q('#dlFile').value;
-				const arch = official ? 'auto' : q('#dlArch').value.trim() || 'auto';
-				if (!source || !version || (!official && !file)) {
+				const files = (entryFor().files || {})[version];
+				if (!source || !version) {
 					q('#dlStep').textContent = _('No files available');
+					return;
+				}
+				if (selectedChannel() === 'custom' && Array.isArray(files) && files.length === 0) {
+					q('#dlStep').textContent = _('No matching files');
 					return;
 				}
 				saveConfig('main', mainValues())
 					.then(() => saveConfig('update', updateValues()))
-					.then(() => startTask('tailscale', source, version, file, arch))
+					.then(() => startTask('tailscale', source, version, 'auto', 'auto'))
 					.catch(() => { q('#dlStep').textContent = _('Failed to save'); });
 			});
 			q('#dlCancel').addEventListener('click', () => {
