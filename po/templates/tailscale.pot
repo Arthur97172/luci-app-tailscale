@@ -185,9 +185,6 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-msgid "Cloudflare R2"
-msgstr ""
-
 msgid "Completed"
 msgstr ""
 
@@ -368,9 +365,6 @@ msgstr ""
 msgid "GitHub"
 msgstr ""
 
-msgid "GitLab"
-msgstr ""
-
 msgid "Guard and advanced"
 msgstr ""
 
@@ -434,13 +428,13 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-msgid "Live traffic"
-msgstr ""
-
-msgid "Total traffic"
-msgstr ""
-
 msgid "Current rates"
+msgstr ""
+
+msgid "Tailscale traffic"
+msgstr ""
+
+msgid "Total since this run"
 msgstr ""
 
 msgid "Loading files"
@@ -1149,9 +1143,6 @@ msgid "Manual upload"
 msgstr ""
 
 msgid "GitHub artifacts"
-msgstr ""
-
-msgid "GitLab artifacts"
 msgstr ""
 
 msgid "Matching device download link is being resolved"

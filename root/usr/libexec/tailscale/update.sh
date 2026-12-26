@@ -513,8 +513,6 @@ ts_sha256_file() {
 ts_api_url() {
 	local source="$1" proj="$2"
 	case "$source" in
-		gitlab) printf '%s' "https://gitlab.com/api/v4/projects/whzhni%2F${proj}/releases" ;;
-		r2) printf '%s' "https://pub-8a57d35d70d5423aac22a3316867e7ce.r2.dev/${proj}/releases" ;;
 		github)
 			case "$proj" in
 				tailscale) printf '%s' "https://api.github.com/repos/Arthur97172/tailscale-build/releases" ;;
@@ -527,16 +525,13 @@ ts_api_url() {
 }
 
 ts_sources() {
-	local order
 	if [ -n "$1" ] && [ "$1" != "auto" ]; then
-		printf '%s' "$1"
-		return 0
+		case "$1" in
+			github|official) printf '%s' "$1"; return 0 ;;
+		esac
+		return 1
 	fi
-	order="$(ts_uci_get update source_order "$TS_DEF_SOURCES")"
-	case "$order" in
-		''|'gitlab r2 github'|'gitlab github r2') order="$TS_DEF_SOURCES" ;;
-	esac
-	printf '%s' "$order"
+	printf '%s' "$TS_DEF_SOURCES"
 }
 
 ts_releases() {
@@ -1835,7 +1830,7 @@ update_list() {
 		return $?
 	fi
 	case "$source" in
-		gitlab|r2|github) ;;
+		github) ;;
 		*) return 2 ;;
 	esac
 	blob="$(ts_releases "$package" "$source")" || return 1
@@ -1897,7 +1892,7 @@ update_version_files() {
 		*) return 2 ;;
 	esac
 	case "$source" in
-		gitlab|r2|github) ;;
+		github) ;;
 		*) return 2 ;;
 	esac
 	version="$(ts_ver_norm "$version")"

@@ -190,9 +190,6 @@ msgstr "点击管理内核"
 msgid "Close"
 msgstr "关闭"
 
-msgid "Cloudflare R2"
-msgstr "Cloudflare R2"
-
 msgid "Completed"
 msgstr "已完成"
 
@@ -373,9 +370,6 @@ msgstr "正在获取登录链接…"
 msgid "GitHub"
 msgstr "GitHub"
 
-msgid "GitLab"
-msgstr "GitLab"
-
 msgid "Guard and advanced"
 msgstr "守护与高级"
 
@@ -439,14 +433,14 @@ msgstr "最新版本"
 msgid "Light"
 msgstr "浅色"
 
-msgid "Live traffic"
-msgstr "实时流量"
-
-msgid "Total traffic"
-msgstr "总流量"
-
 msgid "Current rates"
 msgstr "当前速率"
+
+msgid "Tailscale traffic"
+msgstr "Tailscale 流量"
+
+msgid "Total since this run"
+msgstr "本次运行累计"
 
 msgid "Loading files"
 msgstr "正在加载文件列表…"
@@ -1155,9 +1149,6 @@ msgstr "手动上传"
 
 msgid "GitHub artifacts"
 msgstr "GitHub 产物页"
-
-msgid "GitLab artifacts"
-msgstr "GitLab 产物页"
 
 msgid "Matching device download link is being resolved"
 msgstr "正在解析适配当前设备的下载链接"

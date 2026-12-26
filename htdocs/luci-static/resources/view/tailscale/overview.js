@@ -205,21 +205,23 @@ return view.extend({
 			'<div class="stat-s" id="tailSub"></div></div>' +
 			'<div id="tailOff" style="display:' + (hasInitialStatus && !s.logged_in ? '' : 'none') + '"><div class="stat-v tail-off">' + _('Not logged in') + '</div>' +
 			'<div class="stat-s">' + _('Click to login') + '</div></div></div></div>' +
-			'<div class="grid g2 traffic-row">' +
-			'<div class="card glass live-traffic-card"><h3>' + common.icons.icon('network') + ' ' + _('Live traffic') + '</h3><div class="traffic-gauges">' +
-			'<div class="traffic-gauge" id="liveGaugeDown" style="--gauge-rgb:76,194,255;--pulse-duration:2.8s" role="group" aria-label="' + _('Download') + '"><div class="traffic-gauge-dial"><span class="traffic-pulse-wave wave-one"></span><span class="traffic-pulse-wave wave-two"></span><span class="traffic-pulse-wave wave-three"></span><div class="traffic-gauge-core"><b class="traffic-gauge-number" id="rateDown">0.0</b><span class="traffic-gauge-unit" id="rateDownUnit">KB/s</span></div></div><div class="traffic-gauge-label"><i class="swd" style="background:#4cc2ff"></i>' + _('Download') + '</div></div>' +
-			'<div class="traffic-gauge" id="liveGaugeUp" style="--gauge-rgb:123,97,255;--pulse-duration:2.8s" role="group" aria-label="' + _('Upload') + '"><div class="traffic-gauge-dial"><span class="traffic-pulse-wave wave-one"></span><span class="traffic-pulse-wave wave-two"></span><span class="traffic-pulse-wave wave-three"></span><div class="traffic-gauge-core"><b class="traffic-gauge-number" id="rateUp">0.0</b><span class="traffic-gauge-unit" id="rateUpUnit">KB/s</span></div></div><div class="traffic-gauge-label"><i class="swd" style="background:#7b61ff"></i>' + _('Upload') + '</div></div>' +
+			'<div class="card glass traffic-card" id="trafficCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailscale traffic') + '</h3>' +
+			'<div class="traffic-metrics">' +
+			'<div class="traffic-group"><div class="traffic-group-title">' + _('Current rates') + '</div><div class="traffic-group-grid">' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#4cc2ff"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="rateDown">0</b><span id="rateDownUnit">B/s</span></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#7b61ff"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="rateUp">0</b><span id="rateUpUnit">B/s</span></div></div>' +
 			'</div></div>' +
-			'<div class="card glass total-traffic-card" id="totalTrafficCard"><h3>' + common.icons.icon('network') + ' ' + _('Total traffic') + '</h3>' +
-			'<div class="tlegend traffic-values total-traffic-values"><span><i class="swd" style="background:#4cc2ff"></i><span class="traffic-total-arrow" id="totalDownArrow">↓</span> <b id="totalDown">—</b></span>' +
-			'<span><i class="swd" style="background:#7b61ff"></i><span class="traffic-total-arrow" id="totalUpArrow">↑</span> <b id="totalUp">—</b></span></div>' +
+			'<div class="traffic-group"><div class="traffic-group-title">' + _('Total since this run') + '</div><div class="traffic-group-grid">' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#4cc2ff"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="totalDown">—</b></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#7b61ff"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="totalUp">—</b></div></div>' +
+			'</div></div></div>' +
 			'<div class="traffic-chart-wrap" id="totalTrafficChartWrap">' +
 			'<div class="traffic-y-axis" id="totalTrafficYAxis" aria-hidden="true"><span style="top:6.25%">—</span><span style="top:28.90625%">—</span><span style="top:51.5625%">—</span><span style="top:74.21875%">—</span><span style="top:96.875%">—</span></div>' +
 			'<div class="traffic-plot"><svg id="totalTrafficChart" class="traffic-mini-chart" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">' +
 			'<g class="traffic-mini-grid"><line x1="0" y1="10" x2="600" y2="10"/><line x1="0" y1="46.25" x2="600" y2="46.25"/><line x1="0" y1="82.5" x2="600" y2="82.5"/><line x1="0" y1="118.75" x2="600" y2="118.75"/><line x1="0" y1="155" x2="600" y2="155"/><line x1="0" y1="10" x2="0" y2="155"/><line x1="200" y1="10" x2="200" y2="155"/><line x1="400" y1="10" x2="400" y2="155"/><line x1="600" y1="10" x2="600" y2="155"/></g>' +
 			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div>' +
 			'<div class="traffic-x-axis" id="totalTrafficXAxis" aria-hidden="true"><span style="left:0">-90s</span><span style="left:33.333%">-60s</span><span style="left:66.667%">-30s</span><span style="left:100%">' + _('Now') + '</span></div>' +
-			'</div></div></div>' +
+			'</div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('System resources') + '</h3><div class="perf">' +
 			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
 			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
@@ -235,7 +237,7 @@ return view.extend({
 		d.innerHTML = common.main.shell('overview', body);
 		const root = d.querySelector('#app');
 		const self = this;
-		let busy = false, loginBusy = false, pendingEnabled = null, current = s, lastCpu = 0, prevCpuSample = null, prevRx = -1, prevTx = -1, prevSample = 0, smoothedDown = 0, smoothedUp = 0;
+		let busy = false, loginBusy = false, pendingEnabled = null, current = s, lastCpu = 0, prevCpuSample = null, prevRx = -1, prevTx = -1, prevSample = 0;
 		const knownAuth = common.api.getKnownAuth() || {};
 		let lastKnownLoggedIn = !!s.logged_in || !!knownAuth.logged_in, lastKnownTailnet = s.tailnet || knownAuth.tailnet || '', authGraceUntil = lastKnownLoggedIn ? Date.now() + 90000 : 0;
 		let lifecycleTrace = null;
@@ -304,20 +306,20 @@ return view.extend({
 			}
 		};
 		const updateTrafficTotal = (selector, value) => {
-			root.querySelector(selector).textContent = value;
+			const el = root.querySelector(selector);
+			if (el)
+				el.textContent = value;
 		};
-		const updateTrafficGauge = (gaugeSelector, numberSelector, unitSelector, rate, smoothedRate) => {
-			const gauge = root.querySelector(gaugeSelector), number = root.querySelector(numberSelector), unit = root.querySelector(unitSelector);
-			const parts = rate >= 1024 ? [(rate / 1024).toFixed(1), 'MB/s'] : [rate < 10 ? rate.toFixed(1) : '' + Math.round(rate), 'KB/s'];
-			if (number.textContent !== parts[0] || unit.textContent !== parts[1]) {
-				number.textContent = parts[0];
-				unit.textContent = parts[1];
-				number.classList.remove('traffic-gauge-number-pop');
-				void number.offsetWidth;
-				number.classList.add('traffic-gauge-number-pop');
-			}
-			const period = Math.max(.65, Math.min(2.8, 2.8 / (1 + Math.log1p(Math.max(0, smoothedRate)) / 2.2)));
-			gauge.style.setProperty('--pulse-duration', period.toFixed(2) + 's');
+		const updateTrafficRate = (numberSelector, unitSelector, rate) => {
+			const number = root.querySelector(numberSelector), unit = root.querySelector(unitSelector);
+			if (!number || !unit)
+				return;
+			const parts = self.formatTrafficTick(rate).split(' ');
+			const value = parts[0], rateUnit = parts[1] || 'B/s';
+			if (number.textContent !== value)
+				number.textContent = value;
+			if (unit.textContent !== rateUnit)
+				unit.textContent = rateUnit;
 		};
 		let lastTopoWidth = 0, topoObserver = null;
 		const topoWidth = () => {
@@ -400,10 +402,8 @@ return view.extend({
 			down.shift();
 			up.push(vu);
 			up.shift();
-			smoothedDown = smoothedDown * .68 + vd * .32;
-			smoothedUp = smoothedUp * .68 + vu * .32;
-			updateTrafficGauge('#liveGaugeDown', '#rateDown', '#rateDownUnit', vd, smoothedDown);
-			updateTrafficGauge('#liveGaugeUp', '#rateUp', '#rateUpUnit', vu, smoothedUp);
+			updateTrafficRate('#rateDown', '#rateDownUnit', vd);
+			updateTrafficRate('#rateUp', '#rateUpUnit', vu);
 			let peak = 0;
 			for (let i = 0; i < 60; i++)
 				peak = Math.max(peak, down[i], up[i]);
@@ -429,8 +429,6 @@ return view.extend({
 			}
 			updateTrafficTotal('#totalDown', common.main.fmtBytes(rx));
 			updateTrafficTotal('#totalUp', common.main.fmtBytes(tx));
-			updateTrafficTotal('#totalDownArrow', '↓');
-			updateTrafficTotal('#totalUpArrow', '↑');
 			if (st.running) {
 				const sample = cpuSample(st);
 				if (sample) {

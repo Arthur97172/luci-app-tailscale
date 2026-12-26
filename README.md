@@ -91,7 +91,7 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 - 刷新节点延迟，复制节点 IP。
 - 核心与环境：显示已安装版本、架构、二进制路径与就绪状态、当前防火墙驱动，可删除由插件管理的核心二进制。
 - 版本与定时更新：通过 cron 每隔 X 天在指定时间自动检查并更新，可设置备份与回滚策略。
-- 更新通道：默认自定义通道从 GitHub 仓库 [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build) 获取自动同步编译的官方 Tailscale 内核，也可切换到官方通道（从 `pkgs.tailscale.com` 下载官方静态 Linux 构建，仅支持最新稳定版）；镜像源还支持 GitLab / Cloudflare R2，可指定版本、架构和文件。
+- 更新通道：默认自定义通道从 GitHub 仓库 [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build) 获取自动同步编译的官方 Tailscale 内核，也可切换到官方通道（从 `pkgs.tailscale.com` 下载官方静态 Linux 构建，仅支持最新稳定版）；可指定版本、架构和文件。
 - 在线检查与下载安装：显示当前版本、最新版本、架构与文件列表，安装前动态检查下载缓存、安装分区、临时分区与备份空间。
 - 自动备份与回滚：更新前备份现有二进制，更新后等待服务健康检查；失败时自动恢复原版本。
 - 手动上传：上传解压后的 `tailscaled` 二进制，先在内存 / 临时目录暂存并校验版本，再覆盖安装，不影响在线更新通道。
@@ -127,7 +127,7 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 - 所有管理操作都经过 LuCI 登录认证和 rpcd ACL 授权；ACL 只授予 `tailscale` ubus 对象的方法、`tailscale` UCI 配置读写、`/tmp/tailscale/manual/*` 文件写入和 `cgi-io` 上传权限。
 - 登录 Auth Key、控制服务器、代理、日志、更新通道等配置保存在 `/etc/config/tailscale`（UCI），节点身份与密钥保存在状态目录（默认 `/etc/tailscale`）。任何能登录 LuCI 管理员的用户都能读取或修改这些信息，请妥善保护 LuCI 管理员凭证与设备访问。
 - 网络设置页面会修改 `/etc/config/network` 与 `/etc/config/firewall` 中由插件标记（`ts_managed`）的受管接口、区域和转发规则；停止或卸载服务时会清理这些受管配置（可通过选项保留网络重载策略）。
-- 核心更新默认从 GitHub 仓库 `Arthur97172/tailscale-build` 的 Releases 下载，也可使用官方 `pkgs.tailscale.com` 或自定义镜像（GitLab / GitHub / Cloudflare R2）；下载后会校验大小 / 校验和、验证二进制可执行版本，安装失败时自动回滚。手动上传的文件只暂存在 `/tmp/tailscale/manual` 并由管理员主动安装。
+- 核心更新默认从 GitHub 仓库 `Arthur97172/tailscale-build` 的 Releases 下载，也可使用官方 `pkgs.tailscale.com`；下载后会校验大小 / 校验和、验证二进制可执行版本，安装失败时自动回滚。手动上传的文件只暂存在 `/tmp/tailscale/manual` 并由管理员主动安装。
 - 更新任务、日志和临时文件位于配置的临时目录（默认 `/tmp/tailscale`），日志按配置的大小上限截断。
 - 页面输出经过转义后写入 DOM；不会把节点名、日志或命令输出当作 HTML 执行。
 - 更新 LuCI 应用自身时使用系统包管理器（opkg / apk）安装同名框架编译的安装包。

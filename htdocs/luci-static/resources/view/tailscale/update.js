@@ -67,13 +67,9 @@ return view.extend({
 		const on = (v) => v === '1' || v === 1 || v === true;
 		const val = (v) => common.main.esc(v == null ? '' : v);
 		const ver = st.version ? ('' + st.version).split(/[ \n]/)[0] : '';
-		let configuredSourceOrder = '' + (Up.source_order || 'github');
-		if (['', 'gitlab r2 github', 'gitlab github r2'].includes(configuredSourceOrder.trim())) configuredSourceOrder = 'github';
-		const sourceOptions = configuredSourceOrder.split(/\s+/).filter((x, i, a) => ['gitlab', 'github', 'r2'].includes(x) && a.indexOf(x) === i);
+		const sourceOptions = ['github'];
 		const channelLabel = (x) => x === 'official' ? _('Official Tailscale') : _('GitHub build');
-		const sourceLabel = (x) => x === 'gitlab' ? _('GitLab') : x === 'r2' ? _('Cloudflare R2') : x === 'github' ? _('GitHub') : x === 'official' ? _('Official Tailscale') : x;
-		for (const source of ['gitlab', 'github', 'r2'])
-			if (!sourceOptions.includes(source)) sourceOptions.push(source);
+		const sourceLabel = (x) => x === 'github' ? _('GitHub') : x === 'official' ? _('Official Tailscale') : x;
 		const hasInitialNodeStatus = Object.keys(st).length > 0;
 		const regions = Array.isArray(st.derp_regions) ? st.derp_regions : [];
 		const rawRegion = '' + (M.derp_preferred_region || '0');
@@ -115,8 +111,19 @@ return view.extend({
 			'<div id="nodeRows">' + nodeLoading + '</div>' +
 			'<div class="btnrow"><button type="button" class="btn sm" id="pingBtn">' + common.icons.icon('refresh') + ' <span>' + _('Refresh latency') + '</span></button></div>' +
 			'</div>';
+		const luciCard =
+			'<div class="card glass"><h3>' + common.icons.icon('download') + ' ' + _('LuCI update') + '</h3>' +
+			'<table class="tbl"><tr><th>' + _('Installed version') + '</th><td id="luciCurrent">…</td></tr>' +
+			'<tr><th>' + _('Latest version') + '</th><td id="luciTag">…</td></tr>' +
+			'<tr><th>' + _('File') + '</th><td id="luciFile">…</td></tr>' +
+			'<tr><th>' + _('Project repository') + '</th><td><a class="update-project" href="https://github.com/Arthur97172/luci-app-tailscale" target="_blank" rel="noopener noreferrer">github.com/Arthur97172/luci-app-tailscale</a></td></tr></table>' +
+			'<div class="btnrow"><button type="button" class="btn sm" id="luciCheck">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button>' +
+			'<button type="button" class="btn sm primary" id="luciBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div>' +
+			'<div class="progress"><i id="lpBar"></i></div>' +
+			'<div class="prow"><span id="lpStep">' + _('Ready') + '</span><span id="lpPct"></span></div>' +
+			'<details class="tasklog" id="lpDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="lpLog"></pre></details></div>';
 		const body =
-			'<div class="grid">' + nodeCard + '<div class="grid g2">' +
+			'<div class="grid">' + nodeCard + luciCard + '<div class="grid g2">' +
 			'<div class="card glass"><h3>' + common.icons.icon('download') + ' ' + _('Core and environment') + '</h3>' +
 			'<div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
 			'<table class="tbl core-env-tbl"><tr><th>' + _('Arch') + '</th><td id="curArch">' + val(st.arch || '—') + '</td></tr>' +
@@ -165,7 +172,7 @@ return view.extend({
 			'<div class="btnrow" id="dlCancelRow" style="display:none"><button type="button" class="btn sm" id="dlCancel">' + _('Cancel task') + '</button></div>' +
 			'<details class="tasklog" id="dlDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="dlLog"></pre></details></div>' +
 			'<div id="manualPanel" role="tabpanel" style="display:none"><div class="stat-s setting-desc">' + _('Choose the extracted tailscaled binary to upload.') + '</div>' +
-			'<div class="manual-resources"><div class="btnrow artifact-links"><a class="btn sm" id="githubArtifactLink" href="https://github.com/Arthur97172/tailscale-build/releases" target="_blank" rel="noopener noreferrer">' + _('GitHub artifacts') + '</a><a class="btn sm" id="gitlabArtifactLink" href="https://gitlab.com/whzhni/tailscale/-/releases" target="_blank" rel="noopener noreferrer">' + _('GitLab artifacts') + '</a></div>' +
+			'<div class="manual-resources"><div class="btnrow artifact-links"><a class="btn sm" id="githubArtifactLink" href="https://github.com/Arthur97172/tailscale-build/releases" target="_blank" rel="noopener noreferrer">' + _('GitHub artifacts') + '</a></div>' +
 				'<div class="stat-s cached-download"><a id="matchedDownload" href="#" target="_blank" rel="noopener noreferrer" style="display:none"></a><span id="matchedDownloadState">' + _('Matching device download link is being resolved') + '</span></div></div>' +
 				'<div class="field"><label>' + _('Tailscale daemon binary') + '</label><input id="manualFile" class="manual-file-input" type="file" accept="*/*"><div class="stat-s" id="manualFileInfo"></div></div>' +
 			'<div class="stat-s update-hint">' + _('The file is staged in RAM, checked, then written over the installed binary before the service restarts.') + '<br>' + _('Keep a LAN session open during restart; a Tailscale-only session will disconnect.') + '<br>' + _('Manual upload does not change the online update channel.') + '</div>' +
@@ -173,16 +180,6 @@ return view.extend({
 			'<div class="progress"><i id="manualBar"></i></div><div class="prow"><span id="manualStep">' + _('Ready') + '</span><span id="manualPct"></span></div>' +
 			'<div class="btnrow" id="manualCancelRow" style="display:none"><button type="button" class="btn sm" id="manualCancelBtn">' + _('Cancel task') + '</button></div>' +
 			'<details class="tasklog" id="manualDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="manualLog"></pre></details></div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('download') + ' ' + _('LuCI update') + '</h3>' +
-			'<table class="tbl"><tr><th>' + _('Installed version') + '</th><td id="luciCurrent">…</td></tr>' +
-			'<tr><th>' + _('Latest version') + '</th><td id="luciTag">…</td></tr>' +
-			'<tr><th>' + _('File') + '</th><td id="luciFile">…</td></tr>' +
-			'<tr><th>' + _('Project repository') + '</th><td><a class="update-project" href="https://github.com/Arthur97172/luci-app-tailscale" target="_blank" rel="noopener noreferrer">github.com/Arthur97172/luci-app-tailscale</a></td></tr></table>' +
-			'<div class="btnrow"><button type="button" class="btn sm" id="luciCheck">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button>' +
-			'<button type="button" class="btn sm primary" id="luciBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div>' +
-			'<div class="progress"><i id="lpBar"></i></div>' +
-			'<div class="prow"><span id="lpStep">' + _('Ready') + '</span><span id="lpPct"></span></div>' +
-			'<details class="tasklog" id="lpDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="lpLog"></pre></details></div>' +
 			'</div>';
 		const d = document.createElement('div');
 		d.className = 'cbi-map';
@@ -394,10 +391,6 @@ return view.extend({
 		const selectedSource = () => selectedChannel() === 'official' ? 'official' : selectedMirror();
 		const mirrorOrder = (source) => [source].concat(sourceOptions.filter((item) => item !== source));
 		const luciMirror = () => (((luciSrc && luciSrc.sources) || [])[0] || {}).name || selectedMirror();
-		const updateArtifactLinks = () => {
-			q('#githubArtifactLink').style.display = '';
-			q('#gitlabArtifactLink').style.display = '';
-		};
 		const entryFor = () => sourceList().find((x) => x.name === selectedSource()) || { name: selectedSource(), tags: [], files: {} };
 		const optionMarkup = (text) => '<option value="">' + common.main.esc(text) + '</option>';
 		const formatBytes = (value) => {
@@ -1268,7 +1261,6 @@ return view.extend({
 				const official = selectedChannel() === 'official';
 				q('#customFields').style.display = official ? 'none' : '';
 				q('#officialInfo').style.display = official ? '' : 'none';
-				updateArtifactLinks();
 				syncSpaceControls();
 				updateMatchedDownload();
 			};
@@ -1282,7 +1274,6 @@ return view.extend({
 			q('#serviceWaitSeconds').addEventListener('change', () => { q('#serviceWaitSeconds').value = serviceWaitSeconds(); syncSpaceControls(); });
 			q('#dlSrc').addEventListener('change', () => {
 				updateCustomSize();
-				updateArtifactLinks();
 				updateMatchedDownload();
 				loadCoreSource(selectedSource());
 				loadLuciSource(selectedMirror());

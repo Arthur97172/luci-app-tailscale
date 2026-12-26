@@ -205,13 +205,11 @@ function clean_int(v, dflt, lo, hi) {
 
 function src_list(single) {
 	if (single != null && single != '' && single != 'auto') {
-		if (index(['gitlab', 'r2', 'github', 'official'], single) < 0)
+		if (single != 'github' && single != 'official')
 			return null;
 		return [single];
 	}
-	let order = cfg('update', 'source_order', 'github');
-	if (order == 'gitlab r2 github' || order == 'gitlab github r2' || order == '') order = 'github';
-	return filter(split(order, ' '), (x) => x != '');
+	return ['github'];
 }
 
 function proj_of(p) {
@@ -1015,7 +1013,7 @@ function download(p) {
 	let td = tmpdir();
 	let src = 'auto';
 	if (p.source != null && p.source != '') {
-		if (index(['gitlab', 'r2', 'github', 'official', 'auto'], p.source) < 0)
+		if (index(['github', 'official', 'auto'], p.source) < 0)
 			return { ok: false, error: 'bad_source' };
 		src = '' + p.source;
 	}
