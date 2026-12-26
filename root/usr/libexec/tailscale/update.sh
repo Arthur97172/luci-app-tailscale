@@ -907,7 +907,7 @@ core_cli_running() {
 
 core_stop_for_update() {
 	local init="$1" timeout="${2:-30}" wait_cli="${3:-1}" waited=0
-	if ts_running; then
+	if [ -x "$init" ]; then
 		TS_STOP_KEEP_CONFIG=1 TS_STOP_RELOAD_NETWORK=0 TS_STOP_SKIP_WORKER=1 "$init" stop >/dev/null 2>&1 || :
 	fi
 	while [ "$waited" -lt "$timeout" ]; do
@@ -1079,7 +1079,7 @@ core_manual_install() {
 			result='install_fail'
 		fi
 	fi
-	if [ -z "$result" ]; then
+	if [ -z "$result" ] && [ "$was_running" = "1" ]; then
 		ts_task_step "$id" restart 92 ""
 		TS_STOP_KEEP_CONFIG=1 "$init" restart >/dev/null 2>&1 &
 	fi
@@ -1088,7 +1088,9 @@ core_manual_install() {
 			result='rollback_fail'
 		elif cat "$backup" > "$bin/tailscaled" && chmod 755 "$bin/tailscaled" && ln -sf tailscaled "$bin/tailscale"; then
 			result='rolled_back'
-			TS_STOP_KEEP_CONFIG=1 "$init" restart >/dev/null 2>&1 &
+			if [ "$was_running" = "1" ]; then
+				TS_STOP_KEEP_CONFIG=1 "$init" restart >/dev/null 2>&1 &
+			fi
 		else
 			result='rollback_fail'
 		fi
