@@ -348,6 +348,9 @@ msgstr ""
 msgid "Firewall forwarding"
 msgstr ""
 
+msgid "Firewall settings"
+msgstr ""
+
 msgid "Firewall zone"
 msgstr ""
 

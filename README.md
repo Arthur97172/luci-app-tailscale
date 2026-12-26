@@ -76,8 +76,7 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 
 - 基本设置：主机名（不影响路由器系统主机名）、UDP 端口、SOCKS5 上游代理、出站 HTTP 代理监听地址、Operator 用户、登录服务器（可留空使用官方控制平面，或填写 Headscale 地址）。
 - 网络接口：为隧道设备创建 netifd 接口（TUN / Userspace 模式下自动适配设备名）、配置逻辑接口名与 TUN 接口名、选择 TUN / Userspace 运行模式、处理已有接口冲突；可设置停止时是否重新加载网络配置。
-- 防火墙 Zone：创建并关联 Tailscale 防火墙区域，配置区域名和冲突处理策略。
-- 防火墙放行：支持 Tailscale ↔ LAN、Tailscale ↔ WAN、WAN ↔ Tailscale 转发开关，以及 Masquerade、MSS clamping。
+- 防火墙设置：创建并关联 Tailscale 防火墙区域，配置区域名、冲突处理策略、Masquerade、MSS clamping，以及 Tailscale 到 LAN、LAN 到 Tailscale、Tailscale 到 WAN、WAN 到 Tailscale 转发开关；其中 Tailscale 到 WAN 和 WAN 到 Tailscale 默认开启。
 - Tailscale 网络：接受 tailnet DNS、接受子网路由、Tailscale SSH、Shields up、子网路由 SNAT、宣告为出口节点、出口节点允许访问本地 LAN、有状态过滤、Netfilter 模式、宣告子网路由（可从直连 LAN 子网中勾选，也可手动添加 / 删除 CIDR）、使用出口节点。
 - 守护与高级：启动延迟、崩溃重试时间窗口 / 等待时间 / 重试次数、状态目录、守护进程 socket 路径、临时目录。
 - 应用前会检查配置与设备状态；保存并应用后会重启 Tailscale 服务使配置生效。

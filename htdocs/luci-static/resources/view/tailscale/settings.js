@@ -111,7 +111,7 @@ return view.extend({
 			'<div class="field">' + this.fieldLabel(_('Network mode'), null, _('TUN creates a kernel network device for normal routing; Userspace uses a userspace network stack and does not create that device.')) + '<select id="f_mode">' +
 			'<option value="tun"' + (M.mode !== 'userspace' ? ' selected' : '') + '>' + _('TUN') + '</option>' +
 			'<option value="userspace"' + (M.mode === 'userspace' ? ' selected' : '') + '>' + _('Userspace') + '</option></select></div></div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Firewall zone') + '</h3>' +
+			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Firewall settings') + '</h3>' +
 			'<div class="stat-s fw-state"><span id="fwDriverSt">' + common.main.esc(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</span> · <span id="fwZoneSt">' +
 			(st.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</span></div>' +
 			'<div class="frow"><div class="field">' + this.fieldLabel(_('Zone name'), null, _('Firewall zone associated with the Tailscale interface and its input, output, and forwarding policies.')) + '<input id="f_zone_name" value="' + val(N.zone_name || 'tailscale') + '"></div>' +
@@ -120,13 +120,11 @@ return view.extend({
 			'<option value="skip"' + (N.conflicts === 'skip' ? ' selected' : '') + '>' + _('Skip') + '</option></select></div></div>' +
 			this.toggle('t_masq', _('Masquerade'), on(N.masq), null, _('Translate source addresses on forwarded traffic so return packets can get back through this router when the destination network has no route to the tailnet.')) +
 			this.toggle('t_mss', _('MSS clamping'), on(N.mss), null, _('Adjust TCP maximum segment size to reduce path-MTU problems across the tunnel.')) +
-			'<div class="stat-s" id="applySt">' + (fa ? _('Result code') + ' ' + common.main.esc(fa.rc) + ' · ' + common.main.esc(fa.at || '') : '') + '</div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('network') + ' ' + _('Firewall forwarding') + '</h3>' +
 			this.toggle('t_ts_lan', _('Tailscale to LAN'), on(N.fwd_ts_lan), null, _('Allow tailnet devices to initiate connections to devices on this router\'s LAN.')) +
 			this.toggle('t_lan_ts', _('LAN to Tailscale'), on(N.fwd_lan_ts), null, _('Allow devices on this router\'s LAN to initiate connections to tailnet peers.')) +
-			this.toggle('t_ts_wan', _('Tailscale to WAN'), on(N.fwd_ts_wan), null, _('Allow tailnet devices to forward internet-bound traffic through this router.')) +
-			this.toggle('t_wan_ts', _('WAN to Tailscale'), on(N.fwd_wan_ts), null, _('Allow forwarding from the WAN toward Tailscale. This increases exposure and should only be enabled with an explicit firewall policy.')) +
-			'</div>' +
+			this.toggle('t_ts_wan', _('Tailscale to WAN'), N.fwd_ts_wan == null || on(N.fwd_ts_wan), null, _('Allow tailnet devices to forward internet-bound traffic through this router.')) +
+			this.toggle('t_wan_ts', _('WAN to Tailscale'), N.fwd_wan_ts == null || on(N.fwd_wan_ts), null, _('Allow forwarding from the WAN toward Tailscale. This increases exposure and should only be enabled with an explicit firewall policy.')) +
+			'<div class="stat-s" id="applySt">' + (fa ? _('Result code') + ' ' + common.main.esc(fa.rc) + ' · ' + common.main.esc(fa.at || '') : '') + '</div></div>' +
 			'<div class="card glass network-card"><h3>' + common.icons.icon('network') + ' ' + _('Tailscale network') + '</h3>' +
 			this.toggle('t_accept_dns', _('Accept tailnet DNS'), on(U.accept_dns), '--accept-dns', _('Use DNS settings supplied by the tailnet. This is separate from accepting subnet routes.')) +
 			this.toggle('t_accept_routes', _('Accept subnet routes'), on(U.accept_routes), '--accept-routes', _('Allow this device to install subnet routes advertised by other tailnet nodes. The routes must also be approved by an administrator.')) +

@@ -76,8 +76,7 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 
 - Basic settings: hostname (does not change the router's system hostname), UDP port, upstream SOCKS5 proxy, outbound HTTP proxy listener, operator user, and login server (empty for the official control plane, or a Headscale URL).
 - Network interface: create a netifd interface for the tunnel device (device name adapts automatically in TUN / Userspace mode), configure the logical interface name and TUN interface name, choose TUN / Userspace mode, and handle conflicting interfaces; optionally reload the network configuration when the service stops.
-- Firewall zone: create and attach the Tailscale firewall zone, with zone name and conflict handling.
-- Firewall forwarding: Tailscale ↔ LAN, Tailscale ↔ WAN and WAN ↔ Tailscale forwarding switches, plus Masquerade and MSS clamping.
+- Firewall settings: create and attach the Tailscale firewall zone, with zone name, conflict handling, Masquerade, MSS clamping, and Tailscale to LAN, LAN to Tailscale, Tailscale to WAN and WAN to Tailscale forwarding switches; Tailscale to WAN and WAN to Tailscale are enabled by default.
 - Tailscale network: accept tailnet DNS, accept subnet routes, Tailscale SSH, Shields up, subnet route SNAT, advertise as exit node, allow LAN access when using an exit node, stateful filtering, netfilter mode, advertise subnet routes (pick directly connected LAN subnets or add / remove custom CIDRs manually), and use exit node.
 - Daemon and advanced settings: boot delay, respawn window / timeout / retry count, state directory, daemon socket path and temp directory.
 - Configuration and device state are checked before applying; saving applies the configuration and restarts the Tailscale service.

@@ -303,8 +303,8 @@ fw_apply() {
 		fi
 		fw_forward tailscale_fwd_ts_lan "$zone" "$TS_DEF_LAN" "$(ts_uci_get network fwd_ts_lan '1')"
 		fw_forward tailscale_fwd_lan_ts "$TS_DEF_LAN" "$zone" "$(ts_uci_get network fwd_lan_ts '1')"
-		fw_forward tailscale_fwd_ts_wan "$zone" "$TS_DEF_WAN" "$(ts_uci_get network fwd_ts_wan '0')"
-		fw_forward tailscale_fwd_wan_ts "$TS_DEF_WAN" "$zone" "$(ts_uci_get network fwd_wan_ts '0')"
+		fw_forward tailscale_fwd_ts_wan "$zone" "$TS_DEF_WAN" "$(ts_uci_get network fwd_ts_wan '1')"
+		fw_forward tailscale_fwd_wan_ts "$TS_DEF_WAN" "$zone" "$(ts_uci_get network fwd_wan_ts '1')"
 	else
 		fw_drop
 	fi

@@ -353,6 +353,9 @@ msgstr "防火墙"
 msgid "Firewall forwarding"
 msgstr "防火墙放行"
 
+msgid "Firewall settings"
+msgstr "防火墙设置"
+
 msgid "Firewall zone"
 msgstr "防火墙 Zone"
 
