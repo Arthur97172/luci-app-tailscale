@@ -22,10 +22,13 @@ return view.extend({
 		return resetAction ? (resetAction(), Promise.resolve()) : Promise.resolve();
 	},
 	load() {
-		return common.api.getConfig().catch(() => ({})).then((o) => {
+		return Promise.all([
+			common.api.getConfig().catch(() => ({})),
+			common.api.getStatus().then((s) => s || {}).catch(() => ({}))
+		]).then(([o, status]) => {
 			const config = (o && o.config) || {};
 			config.router_model = (o && o.router_model) || '';
-			return [config, common.api.getCachedStatus() || {}, (o && o.local_routes) || []];
+			return [config, status, (o && o.local_routes) || []];
 		});
 	},
 	toggle(id, title, on, flag, description) {
@@ -109,8 +112,8 @@ return view.extend({
 			'<option value="tun"' + (M.mode !== 'userspace' ? ' selected' : '') + '>' + _('TUN') + '</option>' +
 			'<option value="userspace"' + (M.mode === 'userspace' ? ' selected' : '') + '>' + _('Userspace') + '</option></select></div></div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Firewall zone') + '</h3>' +
-			'<div class="stat-s fw-state">' + common.main.esc(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + ' · ' +
-			(st.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</div>' +
+			'<div class="stat-s fw-state"><span id="fwDriverSt">' + common.main.esc(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</span> · <span id="fwZoneSt">' +
+			(st.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</span></div>' +
 			'<div class="frow"><div class="field">' + this.fieldLabel(_('Zone name'), null, _('Firewall zone associated with the Tailscale interface and its input, output, and forwarding policies.')) + '<input id="f_zone_name" value="' + val(N.zone_name || 'tailscale') + '"></div>' +
 			'<div class="field">' + this.fieldLabel(_('On conflict with existing Zone'), null, _('Choose whether applying settings replaces a zone with the same name or leaves the existing zone unchanged.')) + '<select id="f_conflicts">' +
 			'<option value="overwrite"' + (N.conflicts !== 'skip' ? ' selected' : '') + '>' + _('Overwrite') + '</option>' +
@@ -173,6 +176,20 @@ return view.extend({
 		};
 		captureResetState();
 		const selectedRouteValues = () => Array.from(q('#routeDropdownMenu').querySelectorAll('.route-option-switch[aria-pressed="true"]')).map((button) => button.getAttribute('data-route-value'));
+		const refreshRuntimeStatus = (status) => {
+			if (!root.isConnected)
+				return;
+			status = status || {};
+			const iface = q('#ifaceSt');
+			if (iface)
+				iface.innerHTML = status.fw_iface ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>';
+			const fwDriver = q('#fwDriverSt');
+			if (fwDriver)
+				fwDriver.textContent = status.fw_driver === 'none' ? _('None') : (status.fw_driver || _('None'));
+			const fwZone = q('#fwZoneSt');
+			if (fwZone)
+				fwZone.innerHTML = status.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>';
+		};
 		const refreshExitOptions = (status) => {
 			if (!root.isConnected)
 				return;
@@ -181,6 +198,7 @@ return view.extend({
 			select.innerHTML = buildExitOptions((status || {}).peers || [], selected);
 			select.value = selected;
 			if (!selected && select.options.length && !select.options[0].disabled) select.selectedIndex = 0;
+			refreshRuntimeStatus(status);
 		};
 		const gather = () => {
 			const hostnameInput = q('#f_hostname');
@@ -227,6 +245,14 @@ return view.extend({
 				return;
 			common.main.wire('settings', root, hasStatus ? st : null);
 			common.login.init(root);
+			let unsubscribeStatus;
+			unsubscribeStatus = common.main.onStatus((status) => {
+				if (!root.isConnected) {
+					unsubscribeStatus();
+					return;
+				}
+				refreshRuntimeStatus(status);
+			});
 			q('#t_advertise_routes').addEventListener('change', (e) => q('#routeFields').classList.toggle('open', e.target.checked));
 			q('#t_use_exit_node').addEventListener('change', (e) => q('#exitNodeFields').classList.toggle('open', e.target.checked));
 			const routeDropdown = q('#routeDropdown'), routeDropdownToggle = q('#routeDropdownToggle');
@@ -289,6 +315,7 @@ return view.extend({
 				q('#routeFields').classList.toggle('open', q('#t_advertise_routes').checked);
 				q('#exitNodeFields').classList.toggle('open', q('#t_use_exit_node').checked);
 			};
+			refreshRuntimeStatus(st);
 			common.api.getStatus(true).then(refreshExitOptions).catch(() => {});
 		}, 0);
 		return d;
