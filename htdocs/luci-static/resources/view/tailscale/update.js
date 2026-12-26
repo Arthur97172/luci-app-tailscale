@@ -160,8 +160,8 @@ return view.extend({
 			'<div class="field"><label>' + _('Mirror source') + '</label><select id="dlSrc">' + sourceOptions.map((x, i) => '<option value="' + common.main.esc(x) + '"' + (i === 0 ? ' selected' : '') + '>' + common.main.esc(sourceLabel(x)) + '</option>').join('') + '</select></div>' +
 			'<div class="field"><label>' + _('Version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div>' +
 			'</div></div>' +
-			'<div class="frow update-action-row"><div class="field"><label>' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
-			'<div class="field update-action"><button type="button" class="btn primary install-btn" id="dlBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button><div class="stat-s space-note" id="dlSpaceHint"></div></div></div>' +
+			'<div class="field"><label>' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
+			'<div class="field update-action"><div class="stat-s space-note" id="dlSpaceHint"></div><div class="btnrow"><button type="button" class="btn sm primary" id="dlBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div></div>' +
 			'<div class="card inset" id="officialInfo" style="display:none"><h4>' + _('Official static Linux update') + '</h4>' +
 			'<table class="tbl"><tr><th>' + _('Official architecture') + '</th><td id="officialArch">—</td></tr>' +
 			'<tr><th>' + _('Download archive') + '</th><td id="officialDownloadSize">—</td></tr>' +
