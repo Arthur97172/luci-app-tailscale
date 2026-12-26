@@ -179,8 +179,6 @@ msgstr ""
 msgid "Click to login"
 msgstr ""
 
-msgid "Click to manage core"
-msgstr ""
 
 msgid "Close"
 msgstr ""
@@ -209,13 +207,16 @@ msgstr ""
 msgid "Tailscale core updated"
 msgstr ""
 
+msgid "Tailscale core"
+msgstr ""
+
 msgid "Core missing"
 msgstr ""
 
 msgid "Core and environment"
 msgstr ""
 
-msgid "Core version"
+msgid "Version info"
 msgstr ""
 
 msgid "Create a netifd interface for the Tailscale tunnel device so it can be used by firewall zones."
@@ -510,6 +511,9 @@ msgid "Logs cleared"
 msgstr ""
 
 msgid "LuCI update"
+msgstr ""
+
+msgid "LuCI plugin"
 msgstr ""
 
 msgid "LuCI updated"

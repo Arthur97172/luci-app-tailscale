@@ -184,8 +184,6 @@ msgstr "点击前往安装内核"
 msgid "Click to login"
 msgstr "点击扫码登录"
 
-msgid "Click to manage core"
-msgstr "点击管理内核"
 
 msgid "Close"
 msgstr "关闭"
@@ -214,14 +212,17 @@ msgstr "内核"
 msgid "Tailscale core updated"
 msgstr "Tailscale 核心已更新"
 
+msgid "Tailscale core"
+msgstr "Tailscale 核心"
+
 msgid "Core missing"
 msgstr "内核不存在"
 
 msgid "Core and environment"
 msgstr "核心与环境"
 
-msgid "Core version"
-msgstr "内核版本"
+msgid "Version info"
+msgstr "版本信息"
 
 msgid "Create a netifd interface for the Tailscale tunnel device so it can be used by firewall zones."
 msgstr "为 Tailscale 隧道设备创建 netifd 接口，以便防火墙区域引用该接口。"
@@ -516,6 +517,9 @@ msgstr "日志已清空"
 
 msgid "LuCI update"
 msgstr "LuCI 更新"
+
+msgid "LuCI plugin"
+msgstr "LuCI 插件"
 
 msgid "LuCI updated"
 msgstr "LuCI 已更新"

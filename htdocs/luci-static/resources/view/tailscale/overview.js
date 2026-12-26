@@ -194,9 +194,11 @@ return view.extend({
 			'<div class="login-status-controls"><button type="button" class="run-power-button breathing' + (s.enabled ? ' is-enabled' : ' is-disabled') + '" id="runToggle" title="' + _('Enable or disable Tailscale') + '" aria-label="' + _('Enable or disable Tailscale') + '" aria-pressed="' + (s.enabled ? 'true' : 'false') + '"' + (hasInitialStatus && s.binary_ok ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v9"/><path d="M7 5.6a8 8 0 1 0 10 0" stroke-width="3.2"/></svg></button>' +
 			'<button type="button" class="iconbtn restart-iconbtn" id="restartBtn" title="' + _('Restart Tailscale service') + '"' + (hasInitialStatus && s.binary_ok ? '' : ' disabled') + '>' + common.icons.icon('refresh') + '</button></div>' +
 			'<div class="stat-s" id="runSub"></div><div class="run-transition" id="runTransition"><span class="spinner"></span><span id="transitionText"></span></div></div>' +
-			'<div class="card glass" id="verCard"><h3>' + common.icons.icon('download') + ' ' + _('Core version') + '</h3>' +
-			'<div class="stat-v" id="verNum">' + common.main.esc(s.version ? ('' + s.version).split(/[ \n]/)[0] : '—') + '</div>' +
-			'<div class="stat-s">' + _('Click to manage core') + '</div></div>' +
+			'<div class="card glass" id="verCard"><h3>' + common.icons.icon('download') + ' ' + _('Version info') + '</h3>' +
+			'<div class="ver-card-list">' +
+			'<div class="ver-card-row"><span>' + _('Tailscale core') + '</span><b id="verNum">' + common.main.esc(s.version ? ('' + s.version).split(/[ \n]/)[0] : '—') + '</b></div>' +
+			'<div class="ver-card-row"><span>' + _('LuCI plugin') + '</span><b id="luciVerNum">' + common.main.esc(s.luci_version || '—') + '</b></div>' +
+			'</div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('link') + ' ' + _('Tail IP') + '</h3>' +
 			'<div class="stat-v" id="ipNum">' + common.main.esc(ips[0] || '—') + '</div>' +
 			'<div class="stat-s" id="hostIpSub"><span id="hostName">' + common.main.esc(s.hostname || '') + '</span><span id="copyIpSep" style="display:' + (ips[0] ? '' : 'none') + '"> · </span><a href="#" id="copyIp" style="display:' + (ips[0] ? '' : 'none') + '">' + _('Copy') + '</a></div></div>' +
@@ -371,6 +373,7 @@ return view.extend({
 			current = Object.assign({}, st, { display_logged_in: !!st.logged_in || reconnecting && lastKnownLoggedIn, auth_reconnecting: reconnecting });
 			root.querySelector('#coreBanner').style.display = st.binary_ok ? 'none' : '';
 			root.querySelector('#verNum').textContent = st.version ? ('' + st.version).split(/[ \n]/)[0] : '—';
+			root.querySelector('#luciVerNum').textContent = st.luci_version || '—';
 			if (!busy)
 				paintRun(current);
 			const ips = Array.isArray(st.tail_ips) ? st.tail_ips : [];

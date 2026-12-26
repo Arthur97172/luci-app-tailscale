@@ -447,17 +447,53 @@ function display_device_name(host, dns) {
 	return host != null ? trim('' + host) : '';
 }
 
+function luci_package_stamp() {
+	let files = ['/lib/apk/db/installed', '/usr/lib/opkg/status'];
+	for (let fn in files) {
+		let s = null;
+		try { s = stat(files[fn]); } catch (e) { s = null; }
+		if (s != null && s.mtime != null) return files[fn] + ':' + s.mtime;
+	}
+	return '';
+}
+
+function installed_luci_version() {
+	let stamp = luci_package_stamp();
+	let cache = tmpdir() + '/luci-version-v1';
+	if (stamp != '') {
+		let raw = null;
+		try { raw = readfile(cache); } catch (e) { raw = null; }
+		if (raw != null) {
+			let lines = split(raw, '\n');
+			if (length(lines) >= 2 && lines[0] == stamp) return trim(lines[1]);
+		}
+	}
+	let r = sh(sq(libdir() + '/update.sh') + ' installed luci-app-tailscale 2>/dev/null');
+	if (r.rc != 0) return '';
+	let version = trim(r.out);
+	if (stamp != '' && sh('mkdir -p ' + sq(tmpdir())).rc == 0) {
+		let tc = clock();
+		let temp = cache + '.' + (int(tc[0]) || 0) + '-' + (int(tc[1]) || 0) + '.tmp';
+		try { writefile(temp, stamp + '\n' + version + '\n'); } catch (e) { return version; }
+		if (sh('mv -f ' + sq(temp) + ' ' + sq(cache) + ' 2>/dev/null').rc != 0) {
+			try { unlink(temp); } catch (e) {}
+		}
+	}
+	return version;
+}
+
 function buildStatus(p) {
 	let bin = bindir();
 	let channel = cfg('update', 'channel', 'custom');
 	let rollback = cfg('update', 'auto_rollback', '1');
 	let spaces = diskSpaces();
-	let res = { running: false, logged_in: false, binary_ok: false, tailscaled_ok: false, tailscale_cli_ok: false, enabled: false, version: '', tail_ips: [], hostname: '', router_model: '', arch: '', tailnet: '', key_expiry: '', peers: [], uptime: 0, rx_bytes: 0, tx_bytes: 0, tailscale_cpu_pct: null, tailscale_proc_ticks: 0, tailscale_pid: '', tailscale_start_ticks: 0, backend_state: '', cpu_total_ticks: 0, cpu_cores: 1, tailscale_mem_kb: 0, cpu_stat: '', mem_total: 0, mem_avail: 0, load1: '', derp_ms: {}, fw_driver: 'none', fw_zone: false, fw_iface: false, fw_apply: null };
+	let res = { running: false, logged_in: false, binary_ok: false, tailscaled_ok: false, tailscale_cli_ok: false, enabled: false, version: '', luci_version: '', tail_ips: [], hostname: '', router_model: '', arch: '', tailnet: '', key_expiry: '', peers: [], uptime: 0, rx_bytes: 0, tx_bytes: 0, tailscale_cpu_pct: null, tailscale_proc_ticks: 0, tailscale_pid: '', tailscale_start_ticks: 0, backend_state: '', cpu_total_ticks: 0, cpu_cores: 1, tailscale_mem_kb: 0, cpu_stat: '', mem_total: 0, mem_avail: 0, load1: '', derp_ms: {}, fw_driver: 'none', fw_zone: false, fw_iface: false, fw_apply: null };
 	res.update_channel = channel;
 	res.auto_rollback = rollback == '1';
 	res.disk_spaces = spaces;
 	res.update_space = updateSpaceSummary(spaces, channel);
 	res.enabled = cfg('main', 'enabled', '0') == '1';
+	res.luci_version = installed_luci_version();
 	res.tailscaled_ok = sh('test -x ' + sq(bin + '/tailscaled') + ' 2>/dev/null').rc == 0;
 	res.tailscale_cli_ok = sh('test -x ' + sq(bin + '/tailscale') + ' 2>/dev/null').rc == 0;
 	res.binary_ok = res.tailscaled_ok && res.tailscale_cli_ok;
