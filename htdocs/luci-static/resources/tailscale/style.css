@@ -131,28 +131,16 @@
 #app header.topbar.glass::after{content:none}
 #view>:has(>#app),#content-wrap:has(#app){animation-fill-mode:backwards}
 
-/* Auto-follow LuCI theme: collapsible status header */
+/* Auto-follow LuCI theme: status header */
 #app .topbar{flex-wrap:nowrap;gap:10px}
-#app .topbar-details{display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
-#app .topbar-summary{display:flex;align-items:center;gap:10px;flex:1;min-width:0;list-style:none;cursor:default}
-#app .topbar-summary::-webkit-details-marker{display:none}
-#app .topbar-summary .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#app .topbar-summary .badge{flex:none}
-#app .topbar-body{display:flex;align-items:center;gap:10px;flex:none}
-#app .topbar-chevron{display:none;align-items:center;justify-content:center;flex:none;color:var(--muted);transition:transform .2s}
-#app .topbar-chevron .ic svg{width:18px;height:18px}
-#app .topbar-details[open] .topbar-chevron{transform:rotate(90deg)}
+#app .topbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .topbar .badge{flex:none}
 
 /* Phones: collapsed status header, bottom-sheet dialogs, single-column forms/buttons, safe areas */
 @media (max-width:720px){
   #app{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(138px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   #app .wrap{max-width:100%}
-  #app .topbar{padding:10px 12px;flex-wrap:wrap;gap:0;align-items:stretch}
-  #app .topbar-details{display:block;width:100%}
-  #app .topbar-summary{width:100%;cursor:pointer;user-select:none;-webkit-user-select:none}
-  #app .topbar-chevron{display:inline-flex;margin-left:auto;width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
-  #app .topbar-body{display:none;width:100%}
-  #app .topbar-details[open] .topbar-body{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--edge)}
+  #app .topbar{padding:10px 12px;flex-wrap:nowrap;gap:8px;align-items:center}
   #app .g2,#app .g4,#app .frow,#app .frow.update-action-row{grid-template-columns:minmax(0,1fr)}
   #app .card{padding:13px}
   #app .btnrow{flex-direction:column;align-items:stretch}

@@ -291,14 +291,11 @@ const main = baseclass.singleton({
 		this.ensureCss();
 		luciTheme.init();
 		const t = luciTheme.mode();
-		const narrow = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
-		const topbar = active === 'overview' ? '<header class="topbar glass"><details class="topbar-details" id="topbarDetails"' + (narrow ? '' : ' open') + '>' +
-			'<summary class="topbar-summary"><div class="logo">' + icons.icon('logo') + '</div>' +
+		const topbar = active === 'overview' ? '<header class="topbar glass">' +
+			'<div class="logo">' + icons.icon('logo') + '</div>' +
 			'<a class="title title-link" href="https://console.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale</a>' +
 			'<span class="badge err" id="svcBadge"><span class="dot off" id="svcDot"></span><span id="svcTxt">…</span></span>' +
-			'<span class="topbar-chevron" aria-hidden="true">' + icons.icon('chevron') + '</span></summary>' +
-			'<div class="topbar-body"><span class="badge" id="tsVer">—</span></div>' +
-			'</details></header>' : '';
+			'</header>' : '';
 		return '<div id="app" data-theme="' + t + '"><div class="wrap">' + topbar +
 			'<main>' + body + '</main></div>' +
 			'<div class="overlay" id="loginOverlay"><div class="sheet glass">' +
@@ -325,34 +322,6 @@ const main = baseclass.singleton({
 			'<button type="button" class="btn danger" id="cfOk"></button></div></div></div>' +
 			'<div id="toast"></div></div>';
 	},
-	initTopbar(root) {
-		const details = root.querySelector('#topbarDetails');
-		if (!details)
-			return;
-		const summary = details.querySelector('.topbar-summary');
-		const link = summary && summary.querySelector('.title-link');
-		const mq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
-		const isNarrow = () => !!(mq && mq.matches);
-		if (summary) {
-			summary.addEventListener('click', (e) => {
-				if (!isNarrow())
-					e.preventDefault();
-			});
-		}
-		if (link) {
-			link.addEventListener('click', (e) => {
-				if (isNarrow())
-					e.stopPropagation();
-			});
-		}
-		if (mq) {
-			const sync = (e) => { details.open = !e.matches; };
-			if (mq.addEventListener)
-				mq.addEventListener('change', sync);
-			else if (mq.addListener)
-				mq.addListener(sync);
-		}
-	},
 	wire(active, root, status, deferStatus) {
 		root = root || document.getElementById('app');
 		if (!root)
@@ -367,7 +336,6 @@ const main = baseclass.singleton({
 					activeRoot.setAttribute('data-theme', mode);
 			});
 		}
-		this.initTopbar(root);
 		this.startStatusPolling(root);
 		if (deferStatus !== true) this.badges(root, status);
 	},
@@ -430,11 +398,9 @@ const main = baseclass.singleton({
 				if (age >= 0)
 					s = Object.assign({}, s, { uptime: baseUptime + Math.floor(age / 1000) });
 			}
-			const ver = root.querySelector('#tsVer'), badge = root.querySelector('#svcBadge'), dot = root.querySelector('#svcDot'), txt = root.querySelector('#svcTxt');
-			if (!ver || !badge || !dot || !txt)
+			const badge = root.querySelector('#svcBadge'), dot = root.querySelector('#svcDot'), txt = root.querySelector('#svcTxt');
+			if (!badge || !dot || !txt)
 				return;
-			if (s.version != null)
-				ver.textContent = s.version ? 'v' + ('' + s.version).split(/[ \n]/)[0] : '—';
 			if (s.restarting) {
 				badge.className = 'badge warn';
 				dot.className = 'dot warn';
