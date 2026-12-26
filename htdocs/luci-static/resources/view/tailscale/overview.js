@@ -55,10 +55,11 @@ return view.extend({
 		const host = { name: s.hostname || _('This host'), sub: _('This host'), me: true, on: true, dot: 'me', linkCls: '' };
 		const peers = [];
 		for (const p of (s.peers || []).slice(0, 7)) {
-			const ms = p.online ? this.latMs(s, p.ip) : -1;
-			const dot = ms === -1 ? 'off' : ms <= 100 ? 'ok' : ms <= 250 ? 'warn' : 'err';
-			const linkCls = ms === -1 ? ' off' : ms <= 100 ? '' : ms <= 250 ? ' warn' : ' err';
-			peers.push({ name: p.name || p.ip || '', sub: !p.online ? _('Offline') : ms === -2 ? _('Online') : ms + 'ms', on: !!p.online, me: false, dot: dot, linkCls: linkCls });
+			const online = !!p.online;
+			const ms = online ? this.latMs(s, p.ip) : -1;
+			const dot = online ? 'ok' : 'off';
+			const linkCls = online ? '' : ' off';
+			peers.push({ name: p.name || p.ip || '', sub: !online ? _('Offline') : ms === -2 ? _('Online') : ms + 'ms', on: online, me: false, dot: dot, linkCls: linkCls });
 		}
 		let H, selfBox, peerBoxes = [];
 		if (compact) {
@@ -234,9 +235,7 @@ return view.extend({
 			'<div class="card glass topology-card"><div class="topology-header"><div class="topology-title"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +
 			'<span class="stat-s" id="topoNote"></span></div>' +
 			'<div class="tlegend topology-legend">' +
-			'<span><i class="swd" style="background:var(--ok)"></i>≤100ms</span>' +
-			'<span><i class="swd" style="background:var(--warn)"></i>100–250ms</span>' +
-			'<span><i class="swd" style="background:var(--err)"></i>&gt;250ms</span>' +
+			'<span><i class="swd" style="background:var(--ok)"></i>' + _('Online') + '</span>' +
 			'<span><i class="swd" style="background:var(--muted)"></i>' + _('Offline') + '</span></div></div>' +
 			'<svg id="topo" class="topology-graph" viewBox="0 0 600 92" aria-hidden="true"></svg></div></div>';
 		const d = document.createElement('div');
