@@ -52,12 +52,7 @@ return view.extend({
 			'<div class="collapse' + (on(M.log_enabled) ? ' open' : '') + '" id="logFields">' +
 			'<div class="field"><label>' + _('Log size limit') + '</label><input id="f_log_limit_kb" inputmode="numeric" value="' + val(M.log_limit_kb || '300') + '"><div class="stat-s setting-desc">' + _('Maximum retained log size in kilobytes; older output is truncated.') + '</div></div>' +
 			'<div class="trow"><div class="t"><b>' + _('Keep warnings and errors only') + '</b><span class="setting-desc">' + _('Keep only warnings and errors in the command log.') + '</span></div><label class="switch"><input type="checkbox" id="t_log_errors_only"' + (on(M.log_errors_only) ? ' checked' : '') + '><span class="sw"></span></label></div></div></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('info') + ' ' + _('State collect') + '</h3>' +
-			'<div class="desc">' + _('Troubleshooting kit') + '</div>' +
-			'<table class="tbl"><tr><th>tailscale --version</th><td id="probeVer">' + common.main.esc((g.version || '').split('\n')[0] || '—') + '</td></tr></table>' +
-			'<div class="btnrow"><button type="button" class="btn sm" id="probeStatus">' + _('View full status') + '</button>' +
-			'<button type="button" class="btn sm" id="probeExport">' + common.icons.icon('download') + ' <span>' + _('Export diag') + '</span></button></div>' +
-			'</div></div>';
+			'</div>';
 		const d = document.createElement('div');
 		d.innerHTML = common.main.shell('logs', body);
 		const root = d.querySelector('#app');
@@ -76,24 +71,16 @@ return view.extend({
 		let logRequest = 0;
 		let statusRequest = 0;
 		let statusLoaded = false;
-		let statusInFlight = false;
 		let currentTab = 'run';
 		const statusLoadingText = _('Loading status');
-		const paintVersion = (o) => {
-			const v = ((o && o.version) || '').split('\n')[0];
-			if (v)
-				root.querySelector('#probeVer').textContent = v;
-		};
 		const paintLogs = (o) => {
 			o = o || {};
 			root.querySelector('#log-run').textContent = o.logread || '';
 			root.querySelector('#log-cmd').textContent = o.backend_log || '';
-			paintVersion(o);
 		};
 		const paintStatus = (o) => {
 			o = o || {};
 			root.querySelector('#log-st').textContent = o.status || '';
-			paintVersion(o);
 			statusLoaded = true;
 		};
 		const fetchLogs = (notify) => {
@@ -115,21 +102,18 @@ return view.extend({
 		};
 		const fetchStatus = (notify) => {
 			const request = ++statusRequest;
-			statusInFlight = true;
 			const el = root.querySelector('#log-st');
 			if (!statusLoaded)
 				el.textContent = statusLoadingText;
 			return common.api.getLogs(200, 'status').then((o) => {
 				if (!root.isConnected || request !== statusRequest)
 					return;
-				statusInFlight = false;
 				paintStatus(o);
 				if (notify && currentTab === 'st')
 					common.main.toast(_('Refreshed'));
 			}).catch(() => {
 				if (!root.isConnected || request !== statusRequest)
 					return;
-				statusInFlight = false;
 				if (el.textContent === statusLoadingText)
 					el.textContent = '';
 				if (notify)
@@ -195,13 +179,6 @@ return view.extend({
 				}).catch(() => common.main.toast(_('Export failed')));
 			};
 			root.querySelector('#logExport').addEventListener('click', doExport);
-			root.querySelector('#probeExport').addEventListener('click', doExport);
-			root.querySelector('#probeStatus').addEventListener('click', () => {
-				showSeg('st');
-				root.querySelector('#log-st').scrollIntoView({ block: 'center' });
-				if (!statusLoaded && !statusInFlight)
-					fetchStatus(false);
-			});
 			fetchLogs(false);
 			fetchStatus(false);
 		}, 0);

@@ -831,9 +831,6 @@ msgstr ""
 msgid "Starting service"
 msgstr ""
 
-msgid "State collect"
-msgstr ""
-
 msgid "State directory"
 msgstr ""
 
@@ -942,9 +939,6 @@ msgstr ""
 msgid "Translate source addresses on forwarded traffic so return packets can get back through this router when the destination network has no route to the tailnet."
 msgstr ""
 
-msgid "Troubleshooting kit"
-msgstr ""
-
 msgid "TUN"
 msgstr ""
 
@@ -994,9 +988,6 @@ msgid "Version"
 msgstr ""
 
 msgid "Version and scheduled update"
-msgstr ""
-
-msgid "View full status"
 msgstr ""
 
 msgid "Wait time in seconds before restarting the daemon after it exits."

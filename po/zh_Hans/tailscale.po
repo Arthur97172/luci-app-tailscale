@@ -836,9 +836,6 @@ msgstr "启动中"
 msgid "Starting service"
 msgstr "正在启动服务…"
 
-msgid "State collect"
-msgstr "状态采集"
-
 msgid "State directory"
 msgstr "状态目录"
 
@@ -947,9 +944,6 @@ msgstr "网络拓扑"
 msgid "Translate source addresses on forwarded traffic so return packets can get back through this router when the destination network has no route to the tailnet."
 msgstr "对转发流量执行源地址转换；当目标网络没有返回 Tailnet 的路由时，可让回程流量经本路由器返回。"
 
-msgid "Troubleshooting kit"
-msgstr "排障工具"
-
 msgid "TUN"
 msgstr "TUN"
 
@@ -1000,9 +994,6 @@ msgstr "版本"
 
 msgid "Version and scheduled update"
 msgstr "版本与定时更新"
-
-msgid "View full status"
-msgstr "查看完整状态"
 
 msgid "Wait time in seconds before restarting the daemon after it exits."
 msgstr "守护进程退出后等待重启的时间，单位为秒。"

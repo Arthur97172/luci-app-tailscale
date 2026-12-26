@@ -99,12 +99,12 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 
 ### Runtime log
 
-The Runtime log tab collects log viewing, log settings and status collection.
+The Runtime log tab collects log viewing and log settings.
 
 - Log settings: enable daemon and command logs, log size limit, warnings and errors only.
 - Runtime log: view the `tailscaled` daemon log.
 - Backend command log: view output from LuCI backend calls to the `tailscale` CLI.
-- Tailnet status: view `tailscale status` output and the core version.
+- Tailnet status: view `tailscale status` output.
 - Diagnostics export: collect binary state, version, login state, IPs, hostname, tailnet, peers, UCI configuration, firewall state, cron entries and the routing table; copy / download the exported text, or clear the logs.
 
 ## Interface
