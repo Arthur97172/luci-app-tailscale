@@ -627,7 +627,7 @@ ts_shquote() {
 }
 
 core_member() {
-	tar -tzf "$1" 2>/dev/null | grep -m1 '/tailscaled$'
+	tar -tzf "$1" 2>/dev/null | grep -E -m1 '(^|/)tailscaled$'
 }
 
 core_member_bytes() {
@@ -956,17 +956,19 @@ core_manual_cleanup() {
 	local id="$1" dir="$(ts_tmpdir)" lock='/tmp/tailscale/manual-upload.lock' owner
 	owner="$(cat "$lock/id" 2>/dev/null)"
 	if [ "$owner" = "$id" ]; then
-		rm -f "/tmp/tailscale/manual/$id.tailscaled" "/tmp/tailscale/manual/$id.tailscaled.old"
+		rm -f "/tmp/tailscale/manual/$id.tailscaled" "/tmp/tailscale/manual/$id.tailscaled.new" "/tmp/tailscale/manual/$id.tailscaled.old"
 		rm -rf "$lock"
 	fi
 	rm -f "$dir/task-$id.manual.json" "$dir/task-$id.pid"
 }
 
 core_manual_install() {
-	local id="$1" dir stage backup bin init result changed backup_ok was_running cli_removed free old_size i
+	local id="$1" kind="${2:-binary}" dir stage backup new bin init result changed backup_ok was_running cli_removed free old_size member member_bytes i
 	case "$id" in ''|*[!A-Za-z0-9_-]*) return 2 ;; esac
+	case "$kind" in binary|archive) ;; *) return 2 ;; esac
 	dir="$(ts_tmpdir)"
 	stage="/tmp/tailscale/manual/$id.tailscaled"
+	new="$stage.new"
 	backup="/tmp/tailscale/manual/$id.tailscaled.old"
 	bin="$(ts_uci_get main bin_dir "$TS_DEF_BIN")"
 	init="${TS_SELF_INIT:-/etc/init.d/tailscale}"
@@ -981,7 +983,42 @@ core_manual_install() {
 		return 1
 	fi
 	ts_task_step "$id" verify 72 ""
-	if [ ! -s "$stage" ] || ! chmod 755 "$stage" || ! core_tryrun "$stage"; then
+	if [ "$kind" = "archive" ]; then
+		if [ ! -s "$stage" ]; then
+			result='extract_fail'
+		else
+			member="$(core_member "$stage")"
+			if [ -z "$member" ]; then
+				result='extract_fail'
+			else
+				member_bytes="$(core_member_bytes "$stage" "$member")"
+				case "$member_bytes" in ''|*[!0-9]*|0) result='extract_fail' ;; esac
+			fi
+		fi
+		if [ -z "$result" ]; then
+			free="$(ts_free_bytes /tmp)"
+			if [ "$free" -lt "$((member_bytes + 1048576))" ]; then
+				result='space_insufficient'
+			fi
+		fi
+		if [ -z "$result" ]; then
+			ts_task_step "$id" extract 74 ""
+			if ! tar -xzOf "$stage" "$member" >"$new" 2>/dev/null || [ ! -s "$new" ] || ! chmod 755 "$new"; then
+				result='extract_fail'
+			fi
+		fi
+		if [ -z "$result" ]; then
+			ts_task_step "$id" verify 76 ""
+			if ! core_tryrun "$new"; then
+				result='tryrun_fail'
+			fi
+		fi
+		if [ -z "$result" ]; then
+			if ! mv -f "$new" "$stage" 2>/dev/null || ! chmod 755 "$stage"; then
+				result='install_fail'
+			fi
+		fi
+	elif [ ! -s "$stage" ] || ! chmod 755 "$stage" || ! core_tryrun "$stage"; then
 		result='tryrun_fail'
 	fi
 	if [ -z "$result" ] && { ! mkdir -p "$bin" || [ ! -d "$bin" ] || [ ! -w "$bin" ]; }; then
@@ -2075,7 +2112,7 @@ case "${1:-}" in
 	auto|--auto) update_auto ;;
 	c2n-update) update_c2n ;;
 	ensure-core) core_ensure ;;
-	manual-install) core_manual_install "$2" ;;
+	manual-install) core_manual_install "$2" "${3:-binary}" ;;
 	remove-core) core_remove ;;
 	list) update_list "$2" "$3" "$4" ;;
 	tags) update_list "$2" "$3" tags ;;

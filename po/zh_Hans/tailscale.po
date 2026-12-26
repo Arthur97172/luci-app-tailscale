@@ -1160,14 +1160,14 @@ msgstr "缓存中没有匹配此设备的下载文件"
 msgid "Download matching device"
 msgstr "下载当前设备对应的文件"
 
-msgid "Choose the extracted tailscaled binary to upload."
-msgstr "选择解压后的 tailscaled 上传。"
+msgid "Upload a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary."
+msgstr "可上传 Tailscale 的 .tar.gz / .tgz 压缩包，或解压后的 tailscaled 二进制。"
 
-msgid "Tailscale daemon binary"
-msgstr "tailscaled 守护进程"
+msgid "Tailscale core file"
+msgstr "Tailscale 核心文件"
 
-msgid "The file is staged in RAM, checked, then written over the installed binary before the service restarts."
-msgstr "文件先暂存于 RAM 并完成校验，再直接覆盖当前二进制并重启服务。"
+msgid "The file is staged in RAM, verified, decompressed if needed, then written over the installed binary before the service restarts."
+msgstr "文件先暂存于 RAM 并完成校验；如为压缩包会先解压，再覆盖当前二进制并重启服务。"
 
 msgid "Keep a LAN session open during restart; a Tailscale-only session will disconnect."
 msgstr "重启期间请通过 LAN 访问；仅使用 Tailscale 连接会中断。"
@@ -1184,8 +1184,8 @@ msgstr "正在上传"
 msgid "Stopping"
 msgstr "正在停止"
 
-msgid "Choose the extracted tailscaled binary"
-msgstr "请选择解压后的 tailscaled 文件"
+msgid "Choose a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary"
+msgstr "请选择 Tailscale 的 .tar.gz / .tgz 压缩包或解压后的 tailscaled 文件"
 
 msgid "RAM temporary storage is unavailable"
 msgstr "无法使用 RAM 临时存储"

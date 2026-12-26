@@ -94,7 +94,7 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 - Update channel: the default Custom channel fetches the automatically synced builds of the official Tailscale core from the GitHub repository [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build); you can also switch to the Official channel (official static Linux builds from `pkgs.tailscale.com`, latest stable only). You can select the version, architecture and file.
 - Online check and install: shows the current version, latest version, architectures and file list, and checks free space in the download cache, install filesystem, temporary filesystem and backup locations dynamically before installing.
 - Automatic backup and rollback: the existing binaries are backed up before an update and the service health is checked afterwards; failures restore the previous version automatically.
-- Manual upload: upload an extracted `tailscaled` binary; it is staged in RAM / temp storage, version-checked, then installed over the existing binary without changing the online update channel.
+- Manual upload: upload a `.tar.gz` / `.tgz` archive (automatically extracted to locate `tailscaled`) or an extracted `tailscaled` binary; it is staged in RAM / temp storage, version-checked, then installed over the existing binary without changing the online update channel.
 - LuCI app update: check for and update `luci-app-tailscale` itself as well.
 
 ### Runtime log

@@ -7,6 +7,10 @@ let saveAction = null;
 let resetAction = null;
 let captureAction = null;
 
+const MANUAL_UPLOAD_MAX = 33554432;
+const manualUploadNameOk = (name) => name === 'tailscaled' || /\.(?:tar\.gz|tgz)$/i.test('' + (name || ''));
+const manualUploadFileOk = (file) => !!file && manualUploadNameOk(file.name) && file.size >= 1 && file.size <= MANUAL_UPLOAD_MAX;
+
 return view.extend({
 	handleSave() {
 		if (!saveAction)
@@ -171,11 +175,11 @@ return view.extend({
 			'<div class="prow"><span id="dlStep">' + _('Ready') + '</span><span id="dlPct"></span></div>' +
 			'<div class="btnrow" id="dlCancelRow" style="display:none"><button type="button" class="btn sm" id="dlCancel">' + _('Cancel task') + '</button></div>' +
 			'<details class="tasklog" id="dlDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="dlLog"></pre></details></div>' +
-			'<div id="manualPanel" role="tabpanel" style="display:none"><div class="stat-s setting-desc">' + _('Choose the extracted tailscaled binary to upload.') + '</div>' +
+			'<div id="manualPanel" role="tabpanel" style="display:none"><div class="stat-s setting-desc">' + _('Upload a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary.') + '</div>' +
 			'<div class="manual-resources"><div class="btnrow artifact-links"><a class="btn sm" id="githubArtifactLink" href="https://github.com/Arthur97172/tailscale-build/releases" target="_blank" rel="noopener noreferrer">' + _('GitHub artifacts') + '</a></div>' +
 				'<div class="stat-s cached-download"><a id="matchedDownload" href="#" target="_blank" rel="noopener noreferrer" style="display:none"></a><span id="matchedDownloadState">' + _('Matching device download link is being resolved') + '</span></div></div>' +
-				'<div class="field"><label>' + _('Tailscale daemon binary') + '</label><input id="manualFile" class="manual-file-input" type="file" accept="*/*"><div class="stat-s" id="manualFileInfo"></div></div>' +
-			'<div class="stat-s update-hint">' + _('The file is staged in RAM, checked, then written over the installed binary before the service restarts.') + '<br>' + _('Keep a LAN session open during restart; a Tailscale-only session will disconnect.') + '<br>' + _('Manual upload does not change the online update channel.') + '</div>' +
+				'<div class="field"><label>' + _('Tailscale core file') + '</label><input id="manualFile" class="manual-file-input" type="file" accept="*/*"><div class="stat-s" id="manualFileInfo"></div></div>' +
+			'<div class="stat-s update-hint">' + _('The file is staged in RAM, verified, decompressed if needed, then written over the installed binary before the service restarts.') + '<br>' + _('Keep a LAN session open during restart; a Tailscale-only session will disconnect.') + '<br>' + _('Manual upload does not change the online update channel.') + '</div>' +
 			'<div class="btnrow"><button type="button" class="btn primary" id="manualUploadBtn" disabled>' + common.icons.icon('download') + ' <span>' + _('Upload and install') + '</span></button></div>' +
 			'<div class="progress"><i id="manualBar"></i></div><div class="prow"><span id="manualStep">' + _('Ready') + '</span><span id="manualPct"></span></div>' +
 			'<div class="btnrow" id="manualCancelRow" style="display:none"><button type="button" class="btn sm" id="manualCancelBtn">' + _('Cancel task') + '</button></div>' +
@@ -422,7 +426,7 @@ return view.extend({
 			q('#serviceWaitSeconds').disabled = taskBusy || removeBusy;
 			q('#luciBtn').disabled = taskBusy || removeBusy;
 			const manualFile = q('#manualFile').files[0];
-			q('#manualUploadBtn').disabled = taskBusy || removeBusy || !manualFile || manualFile.name !== 'tailscaled' || manualFile.size < 1 || manualFile.size > 33554432;
+			q('#manualUploadBtn').disabled = taskBusy || removeBusy || !manualUploadFileOk(manualFile);
 			q('#manualFile').disabled = taskBusy || removeBusy;
 			syncCoreDeleteButton();
 		};
@@ -910,7 +914,7 @@ return view.extend({
 			return map[t.step] || t.step || '';
 		};
 		const taskError = (code) => {
-			const map = { busy: _('Busy, try later'), no_match: _('No matching files'), no_url: _('Download URL not found'), no_hash: _('Checksum unavailable'), fetch_fail: _('Download failed'), hash_mismatch: _('Checksum mismatch'), extract_fail: _('Extraction failed'), tryrun_fail: _('Binary check failed'), install_fail: _('Install failed'), pkg_fail: _('Package installation failed'), restart_warn: _('Restart warning'), official_update_fail: _('Official update failed'), channel_switch_fail: _('Channel switch failed'), version_ahead: _('Installed version is newer than selected channel; automatic downgrade was refused'), unsupported_version: _('Official channel only supports the latest stable version'), core_missing: _('Tailscale CLI is missing'), backup_fail: _('Could not back up binaries'), rolled_back: _('Update failed; previous state restored'), rollback_fail: _('Update failed and rollback failed; backup files were kept'), update_fail_no_rollback: _('Update failed; no rollback backup was available'), version_check_fail: _('Installed binaries did not pass the version check'), space_insufficient: _('Insufficient free space for this update'), invalid_upload: _('Choose the extracted tailscaled binary'), tmpfs_unavailable: _('RAM temporary storage is unavailable'), memory_low: _('Not enough RAM space for this upload'), upload_too_large: _('File exceeds the 32 MiB upload limit'), bad_chunk: _('Upload chunk failed'), upload_incomplete: _('Upload is incomplete'), service_stop_fail: _('Could not stop Tailscale before replacing the binary'), restart_fail: _('Tailscale failed to restart'), cancelled: _('Cancelled') };
+			const map = { busy: _('Busy, try later'), no_match: _('No matching files'), no_url: _('Download URL not found'), no_hash: _('Checksum unavailable'), fetch_fail: _('Download failed'), hash_mismatch: _('Checksum mismatch'), extract_fail: _('Extraction failed'), tryrun_fail: _('Binary check failed'), install_fail: _('Install failed'), pkg_fail: _('Package installation failed'), restart_warn: _('Restart warning'), official_update_fail: _('Official update failed'), channel_switch_fail: _('Channel switch failed'), version_ahead: _('Installed version is newer than selected channel; automatic downgrade was refused'), unsupported_version: _('Official channel only supports the latest stable version'), core_missing: _('Tailscale CLI is missing'), backup_fail: _('Could not back up binaries'), rolled_back: _('Update failed; previous state restored'), rollback_fail: _('Update failed and rollback failed; backup files were kept'), update_fail_no_rollback: _('Update failed; no rollback backup was available'), version_check_fail: _('Installed binaries did not pass the version check'), space_insufficient: _('Insufficient free space for this update'), invalid_upload: _('Choose a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary'), tmpfs_unavailable: _('RAM temporary storage is unavailable'), memory_low: _('Not enough RAM space for this upload'), upload_too_large: _('File exceeds the 32 MiB upload limit'), bad_chunk: _('Upload chunk failed'), upload_incomplete: _('Upload is incomplete'), service_stop_fail: _('Could not stop Tailscale before replacing the binary'), restart_fail: _('Tailscale failed to restart'), cancelled: _('Cancelled') };
 			return map[code] || code || _('Unknown error');
 		};
 		const updateInstalledVersion = (t) => {
@@ -944,7 +948,7 @@ return view.extend({
 			q('#manualFile').disabled = removeBusy;
 			if (task.cancel) q(task.cancel).style.display = 'none';
 			const selectedManualFile = q('#manualFile').files[0];
-			q('#manualUploadBtn').disabled = removeBusy || !selectedManualFile || selectedManualFile.name !== 'tailscaled' || selectedManualFile.size < 1 || selectedManualFile.size > 33554432;
+			q('#manualUploadBtn').disabled = removeBusy || !manualUploadFileOk(selectedManualFile);
 			const cancelled = t.error === 'cancelled';
 			const failed = !!t.error && !cancelled;
 			const result = cancelled ? _('Cancelled') : failed ? _('Failed') + ' · ' + taskError(t.error) : t.warning === 'backup_unavailable' ? _('Updated without a rollback backup') : task.done;
@@ -998,7 +1002,7 @@ return view.extend({
 				q('#luciBtn').disabled = removeBusy;
 				q('#manualFile').disabled = removeBusy;
 				const selectedManualFile = q('#manualFile').files[0];
-				q('#manualUploadBtn').disabled = removeBusy || !selectedManualFile || selectedManualFile.name !== 'tailscaled' || selectedManualFile.size < 1 || selectedManualFile.size > 33554432;
+				q('#manualUploadBtn').disabled = removeBusy || !manualUploadFileOk(selectedManualFile);
 				q(task.step).textContent = _('Failed to start task');
 			});
 		};
@@ -1034,7 +1038,7 @@ return view.extend({
 			if (taskBusy || removeBusy || activeTask) return;
 			const file = q('#manualFile').files[0];
 			if (!file) return;
-			if (file.name !== 'tailscaled') {
+			if (!manualUploadNameOk(file.name)) {
 				q('#manualStep').textContent = taskError('invalid_upload');
 				return;
 			}
@@ -1042,7 +1046,7 @@ return view.extend({
 				q('#manualStep').textContent = taskError('invalid_upload');
 				return;
 			}
-			if (file.size > 33554432) {
+			if (file.size > MANUAL_UPLOAD_MAX) {
 				q('#manualStep').textContent = taskError('upload_too_large');
 				return;
 			}
@@ -1110,7 +1114,7 @@ return view.extend({
 				q('#luciBtn').disabled = removeBusy;
 				q('#manualFile').disabled = removeBusy;
 				const selectedManualFile = q('#manualFile').files[0];
-				q('#manualUploadBtn').disabled = removeBusy || !selectedManualFile || selectedManualFile.name !== 'tailscaled' || selectedManualFile.size < 1 || selectedManualFile.size > 33554432;
+				q('#manualUploadBtn').disabled = removeBusy || !manualUploadFileOk(selectedManualFile);
 				const message = taskError(e && e.message || 'upload_incomplete');
 				q(task.step).textContent = _('Failed') + ' · ' + message;
 			}
@@ -1242,13 +1246,22 @@ return view.extend({
 			q('#manualTab').addEventListener('click', () => showUpdateTab(true));
 			q('#manualFile').addEventListener('change', () => {
 				const file = q('#manualFile').files[0];
+				const info = q('#manualFileInfo');
 				if (!file) {
-					q('#manualFileInfo').textContent = '';
+					info.textContent = '';
+					info.classList.remove('warn');
 					q('#manualUploadBtn').disabled = true;
 					return;
 				}
-				q('#manualFileInfo').textContent = file.name + ' · ' + common.main.fmtBytes(file.size);
-				q('#manualUploadBtn').disabled = taskBusy || removeBusy || file.name !== 'tailscaled' || file.size < 1 || file.size > 33554432;
+				const nameOk = manualUploadNameOk(file.name);
+				const sizeOk = file.size >= 1 && file.size <= MANUAL_UPLOAD_MAX;
+				info.textContent = file.name + ' · ' + common.main.fmtBytes(file.size);
+				if (!nameOk)
+					info.textContent += ' · ' + taskError('invalid_upload');
+				else if (!sizeOk)
+					info.textContent += ' · ' + taskError('upload_too_large');
+				info.classList.toggle('warn', !nameOk || !sizeOk);
+				q('#manualUploadBtn').disabled = taskBusy || removeBusy || !nameOk || !sizeOk;
 			});
 			q('#manualUploadBtn').addEventListener('click', uploadManualFile);
 			q('#manualCancelBtn').addEventListener('click', () => {

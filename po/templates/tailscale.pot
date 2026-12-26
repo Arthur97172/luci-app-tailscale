@@ -1155,13 +1155,13 @@ msgstr ""
 msgid "Download matching device"
 msgstr ""
 
-msgid "Choose the extracted tailscaled binary to upload."
+msgid "Upload a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary."
 msgstr ""
 
-msgid "Tailscale daemon binary"
+msgid "Tailscale core file"
 msgstr ""
 
-msgid "The file is staged in RAM, checked, then written over the installed binary before the service restarts."
+msgid "The file is staged in RAM, verified, decompressed if needed, then written over the installed binary before the service restarts."
 msgstr ""
 
 msgid "Keep a LAN session open during restart; a Tailscale-only session will disconnect."
@@ -1179,7 +1179,7 @@ msgstr ""
 msgid "Stopping"
 msgstr ""
 
-msgid "Choose the extracted tailscaled binary"
+msgid "Choose a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary"
 msgstr ""
 
 msgid "RAM temporary storage is unavailable"
