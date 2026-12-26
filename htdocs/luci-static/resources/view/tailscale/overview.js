@@ -202,7 +202,7 @@ return view.extend({
 			'<div class="card glass"><h3>' + common.icons.icon('link') + ' ' + _('Tail IP') + '</h3>' +
 			'<div class="stat-v" id="ipNum">' + common.main.esc(ips[0] || '—') + '</div>' +
 			'<div class="stat-s" id="hostIpSub"><span id="hostName">' + common.main.esc(s.hostname || '') + '</span><span id="copyIpSep" style="display:' + (ips[0] ? '' : 'none') + '"> · </span><a href="#" id="copyIp" style="display:' + (ips[0] ? '' : 'none') + '">' + _('Copy') + '</a></div></div>' +
-			'<div class="card glass" id="tailCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailnet status') + '</h3>' +
+			'<div class="card glass" id="tailCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailnet info') + '</h3>' +
 			'<div id="tailOn" style="display:' + (hasInitialStatus && s.logged_in ? '' : 'none') + '"><div class="stat-v" id="tailName">' + common.main.esc(s.tailnet || '—') + '</div>' +
 			'<div class="stat-s" id="tailSub"></div></div>' +
 			'<div id="tailOff" style="display:' + (hasInitialStatus && !s.logged_in ? '' : 'none') + '"><div class="stat-v tail-off">' + _('Not logged in') + '</div>' +
@@ -210,18 +210,22 @@ return view.extend({
 			'<div class="card glass traffic-card" id="trafficCard"><h3>' + common.icons.icon('network') + ' ' + _('Tailscale traffic') + '</h3>' +
 			'<div class="traffic-metrics">' +
 			'<div class="traffic-group"><div class="traffic-group-title">' + _('Current rates') + '</div><div class="traffic-group-grid">' +
-			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#4cc2ff"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="rateDown">0</b><span id="rateDownUnit">B/s</span></div></div>' +
-			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#7b61ff"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="rateUp">0</b><span id="rateUpUnit">B/s</span></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd traffic-down-bg"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="rateDown">0</b><span id="rateDownUnit">B/s</span></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd traffic-up-bg"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="rateUp">0</b><span id="rateUpUnit">B/s</span></div></div>' +
 			'</div></div>' +
 			'<div class="traffic-group"><div class="traffic-group-title">' + _('Total since this run') + '</div><div class="traffic-group-grid">' +
-			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#4cc2ff"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="totalDown">—</b></div></div>' +
-			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd" style="background:#7b61ff"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="totalUp">—</b></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd traffic-down-bg"></i>' + _('Download') + '</div><div class="traffic-metric-value"><b id="totalDown">—</b></div></div>' +
+			'<div class="traffic-metric"><div class="traffic-metric-label"><i class="swd traffic-up-bg"></i>' + _('Upload') + '</div><div class="traffic-metric-value"><b id="totalUp">—</b></div></div>' +
 			'</div></div></div>' +
 			'<div class="traffic-chart-wrap" id="totalTrafficChartWrap">' +
 			'<div class="traffic-y-axis" id="totalTrafficYAxis" aria-hidden="true"><span style="top:6.25%">—</span><span style="top:28.90625%">—</span><span style="top:51.5625%">—</span><span style="top:74.21875%">—</span><span style="top:96.875%">—</span></div>' +
 			'<div class="traffic-plot"><svg id="totalTrafficChart" class="traffic-mini-chart" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">' +
 			'<g class="traffic-mini-grid"><line x1="0" y1="10" x2="600" y2="10"/><line x1="0" y1="46.25" x2="600" y2="46.25"/><line x1="0" y1="82.5" x2="600" y2="82.5"/><line x1="0" y1="118.75" x2="600" y2="118.75"/><line x1="0" y1="155" x2="600" y2="155"/><line x1="0" y1="10" x2="0" y2="155"/><line x1="200" y1="10" x2="200" y2="155"/><line x1="400" y1="10" x2="400" y2="155"/><line x1="600" y1="10" x2="600" y2="155"/></g>' +
-			'<path id="totalDownLine" class="tline" stroke="#4cc2ff"/><path id="totalUpLine" class="tline" stroke="#7b61ff"/><circle id="totalDownHead" class="traffic-mini-head" r="4" fill="#4cc2ff"/><circle id="totalUpHead" class="traffic-mini-head" r="4" fill="#7b61ff"/></svg></div>' +
+			'<path id="totalDownLine" class="tline traffic-down-line"/><path id="totalUpLine" class="tline traffic-up-line"/><circle id="totalDownHead" class="traffic-mini-head traffic-down-fill" r="4"/><circle id="totalUpHead" class="traffic-mini-head traffic-up-fill" r="4"/></svg>' +
+			'<div class="traffic-hover-guide" id="totalTrafficGuide" hidden aria-hidden="true"></div>' +
+			'<div class="traffic-hover-dot traffic-hover-down" id="totalTrafficHoverDown" hidden aria-hidden="true"></div>' +
+			'<div class="traffic-hover-dot traffic-hover-up" id="totalTrafficHoverUp" hidden aria-hidden="true"></div>' +
+			'<div class="traffic-tooltip" id="totalTrafficTip" hidden></div></div>' +
 			'<div class="traffic-x-axis" id="totalTrafficXAxis" aria-hidden="true"><span style="left:0">-90s</span><span style="left:33.333%">-60s</span><span style="left:66.667%">-30s</span><span style="left:100%">' + _('Now') + '</span></div>' +
 			'</div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('System resources') + '</h3><div class="perf">' +
@@ -277,6 +281,7 @@ return view.extend({
 			down.push(0);
 			up.push(0);
 		}
+		let trafficHoverRatio = null, trafficHoverMax = 4;
 		const paintPowerButton = (enabled, waiting) => {
 			const button = root.querySelector('#runToggle');
 			button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
@@ -322,6 +327,59 @@ return view.extend({
 				number.textContent = value;
 			if (unit.textContent !== rateUnit)
 				unit.textContent = rateUnit;
+		};
+		const hideTrafficHover = () => {
+			trafficHoverRatio = null;
+			for (const selector of ['#totalTrafficGuide', '#totalTrafficHoverDown', '#totalTrafficHoverUp', '#totalTrafficTip']) {
+				const el = root.querySelector(selector);
+				if (el)
+					el.hidden = true;
+			}
+		};
+		const renderTrafficHover = () => {
+			if (trafficHoverRatio == null)
+				return;
+			const plot = root.querySelector('.traffic-plot');
+			const guide = root.querySelector('#totalTrafficGuide'), tip = root.querySelector('#totalTrafficTip');
+			const dotDown = root.querySelector('#totalTrafficHoverDown'), dotUp = root.querySelector('#totalTrafficHoverUp');
+			if (!plot || !guide || !tip || !dotDown || !dotUp)
+				return;
+			const rect = plot.getBoundingClientRect();
+			if (!rect.width || !rect.height)
+				return;
+			const n = down.length;
+			if (!n)
+				return;
+			const index = n > 1 ? Math.max(0, Math.min(n - 1, Math.round(trafficHoverRatio * (n - 1)))) : 0;
+			const px = n > 1 ? (index / (n - 1)) * rect.width : 0;
+			const max = trafficHoverMax || 4;
+			const yDown = 155 - (down[index] / max) * 145;
+			const yUp = 155 - (up[index] / max) * 145;
+			const topPct = (y) => (Math.max(0, Math.min(160, y)) / 160 * 100).toFixed(2) + '%';
+			guide.hidden = false;
+			guide.style.left = px + 'px';
+			dotDown.hidden = false;
+			dotDown.style.left = px + 'px';
+			dotDown.style.top = topPct(yDown);
+			dotUp.hidden = false;
+			dotUp.style.left = px + 'px';
+			dotUp.style.top = topPct(yUp);
+			const secondsAgo = Math.round((n - 1 - index) / (n - 1) * 90);
+			const head = index === n - 1 ? _('Now') : '-' + secondsAgo + 's';
+			const html = '<div class="traffic-tooltip-head">' + head + '</div>' +
+				'<div class="traffic-tooltip-row"><i class="swd traffic-down-bg"></i><span>' + _('Download') + '</span><b>' + self.formatTrafficTick(down[index]) + '</b></div>' +
+				'<div class="traffic-tooltip-row"><i class="swd traffic-up-bg"></i><span>' + _('Upload') + '</span><b>' + self.formatTrafficTick(up[index]) + '</b></div>';
+			if (tip._html !== html) {
+				tip.innerHTML = html;
+				tip._html = html;
+			}
+			tip.hidden = false;
+			const tipWidth = tip.offsetWidth || 140;
+			let left = px + 12;
+			if (left + tipWidth > rect.width)
+				left = px - tipWidth - 12;
+			tip.style.left = Math.max(0, Math.min(rect.width - tipWidth, left)) + 'px';
+			tip.style.top = '8px';
 		};
 		let lastTopoWidth = 0, topoObserver = null;
 		const topoWidth = () => {
@@ -411,6 +469,7 @@ return view.extend({
 			for (let i = 0; i < 60; i++)
 				peak = Math.max(peak, down[i], up[i]);
 			const max = self.trafficScaleMax(peak);
+			trafficHoverMax = max;
 			const yLabels = root.querySelectorAll('#totalTrafficYAxis span');
 			const yTicks = [max, max * .75, max * .5, max * .25, 0];
 			for (let i = 0; i < yLabels.length && i < yTicks.length; i++)
@@ -430,6 +489,7 @@ return view.extend({
 				totalUpHead.setAttribute('cx', 600);
 				totalUpHead.setAttribute('cy', 155 - (up[59] / max) * 145);
 			}
+			renderTrafficHover();
 			updateTrafficTotal('#totalDown', common.main.fmtBytes(rx));
 			updateTrafficTotal('#totalUp', common.main.fmtBytes(tx));
 			if (st.running) {
@@ -646,6 +706,20 @@ return view.extend({
 			target.addEventListener('keydown', runStatusLogin);
 		}
 		root.querySelector('#runToggle').addEventListener('click', (e) => setEnabled(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
+		const trafficPlot = root.querySelector('.traffic-plot');
+		if (trafficPlot) {
+			const onTrafficPointer = (e) => {
+				const rect = trafficPlot.getBoundingClientRect();
+				if (!rect.width)
+					return;
+				trafficHoverRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+				renderTrafficHover();
+			};
+			trafficPlot.addEventListener('pointermove', onTrafficPointer);
+			trafficPlot.addEventListener('pointerdown', onTrafficPointer);
+			trafficPlot.addEventListener('pointerleave', hideTrafficHover);
+			trafficPlot.addEventListener('pointercancel', hideTrafficHover);
+		}
 		root.querySelector('#restartBtn').addEventListener('click', () => {
 			if (busy)
 				return;

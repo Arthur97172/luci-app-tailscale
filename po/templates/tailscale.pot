@@ -879,6 +879,9 @@ msgstr ""
 msgid "Tailnet"
 msgstr ""
 
+msgid "Tailnet info"
+msgstr ""
+
 msgid "Tailnet status"
 msgstr ""
 

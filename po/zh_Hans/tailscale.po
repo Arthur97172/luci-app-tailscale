@@ -884,6 +884,9 @@ msgstr "Tail IP"
 msgid "Tailnet"
 msgstr "Tailnet"
 
+msgid "Tailnet info"
+msgstr "Tailnet 信息"
+
 msgid "Tailnet status"
 msgstr "Tailnet 状态"
 

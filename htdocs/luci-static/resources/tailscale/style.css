@@ -67,6 +67,14 @@
 
 
 
+#app{--traffic-down:var(--primary-color-high,var(--primary,#3479ed));--traffic-up:#18a999}
+#app[data-theme="dark"]{--traffic-down:var(--primary-color-high,var(--primary,#438bff));--traffic-up:#2ec4b3}
+#app .traffic-down-bg{background:var(--traffic-down)}
+#app .traffic-up-bg{background:var(--traffic-up)}
+#app .traffic-down-line{stroke:var(--traffic-down)}
+#app .traffic-up-line{stroke:var(--traffic-up)}
+#app .traffic-down-fill{fill:var(--traffic-down)}
+#app .traffic-up-fill{fill:var(--traffic-up)}
 #app .traffic-card{display:flex;flex-direction:column;min-width:0}
 #app .traffic-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 10px}
 #app .traffic-group{min-width:0;padding-right:16px}
@@ -90,6 +98,16 @@
 #app .traffic-mini-chart{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 #app .traffic-mini-grid line{stroke:var(--edge);stroke-opacity:.55}
 #app .traffic-mini-chart .tline{stroke-width:2.5;fill:none}
+#app .traffic-hover-guide{position:absolute;top:6.25%;bottom:3.125%;z-index:2;border-left:1px dashed var(--muted);pointer-events:none}
+#app .traffic-hover-dot{position:absolute;z-index:3;width:8px;height:8px;border:2px solid var(--bg1);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#app .traffic-hover-down{background:var(--traffic-down);box-shadow:0 0 0 1px var(--traffic-down)}
+#app .traffic-hover-up{background:var(--traffic-up);box-shadow:0 0 0 1px var(--traffic-up)}
+#app .traffic-tooltip{position:absolute;z-index:4;min-width:132px;max-width:200px;padding:7px 10px;border:1px solid var(--edge);border-radius:9px;background:var(--bg1);color:var(--text);font-size:11.5px;line-height:1.55;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+#app .traffic-tooltip-head{margin-bottom:3px;color:var(--muted);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#app .traffic-tooltip-row{display:flex;align-items:center;gap:6px}
+#app .traffic-tooltip-row .swd{width:7px;height:7px;margin:0;border-radius:50%;flex:none}
+#app .traffic-tooltip-row b{margin-left:auto;padding-left:12px;font-weight:650;font-variant-numeric:tabular-nums}
+#app .traffic-tooltip[hidden],#app .traffic-hover-guide[hidden],#app .traffic-hover-dot[hidden]{display:none!important}
 #app .route-field{min-width:0}
 #app .netfilter-mode-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,42%,220px);align-items:center;gap:10px;min-width:0}
 #app .netfilter-mode-row label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;margin:0;color:var(--text)}
