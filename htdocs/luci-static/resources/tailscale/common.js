@@ -188,6 +188,8 @@ const ICONS = {
 	unlink: '<path d="M9 15l-2 2a4 4 0 0 1-5.7-5.7l2-2M15 9l2-2a4 4 0 0 1 5.7 5.7l-2 2M4 4l16 16"/>',
 	chevron: '<path d="M9 5l7 7-7 7"/>',
 	palette: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1" fill="currentColor"/><circle cx="15" cy="14.5" r="1" fill="currentColor"/><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.3-2-.6-1 0-2.3 1.4-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/>',
+	globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/>',
+	activity: '<path d="M3 12h4l2.5-7 5 14L17 12h4"/>',
 	x: '<path d="M6 6l12 12M18 6L6 18"/>',
 	clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'
 };
