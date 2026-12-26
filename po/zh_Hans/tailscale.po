@@ -491,8 +491,8 @@ msgstr "登录"
 msgid "Login server"
 msgstr "登录服务器"
 
-msgid "Login status"
-msgstr "登录状态"
+msgid "Service control"
+msgstr "服务控制"
 
 msgid "Login successful"
 msgstr "登录成功"

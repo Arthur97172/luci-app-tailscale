@@ -486,7 +486,7 @@ msgstr ""
 msgid "Login server"
 msgstr ""
 
-msgid "Login status"
+msgid "Service control"
 msgstr ""
 
 msgid "Login successful"
