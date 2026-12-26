@@ -866,6 +866,7 @@ return view.extend({
 		};
 		const finishTask = (t, task) => {
 			if (!activeTask || activeTask.finished) return;
+			const manualUpload = !!activeTask.manualUpload;
 			activeTask.finished = true;
 			if (taskTimer) {
 				clearInterval(taskTimer);
@@ -885,6 +886,7 @@ return view.extend({
 			q(task.step).textContent = result;
 			if (!failed) updateInstalledVersion(t);
 			else common.api.getStatus(true).then((cur) => { if (cur && cur.disk_spaces) spaceData = cur.disk_spaces; syncSpaceControls(); }).catch(() => {});
+			if (manualUpload && !cancelled && !failed && t.done) setTimeout(() => { if (root.isConnected) location.reload(); }, 1000);
 		};
 		const pollTask = (id, task) => {
 			if (!root.isConnected || !activeTask || activeTask.id !== id || activeTask.finished) return;
