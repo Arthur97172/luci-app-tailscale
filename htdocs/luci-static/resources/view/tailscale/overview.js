@@ -53,8 +53,10 @@ return view.extend({
 		const rowGap = compact ? 8 : 12;
 		const fontName = compact ? 10 : 11;
 		const host = { name: s.hostname || _('This host'), sub: _('This host'), me: true, on: true, dot: 'me', linkCls: '' };
+		const allPeers = s.peers || [];
+		const orderedPeers = allPeers.filter((p) => p && p.online).concat(allPeers.filter((p) => !p || !p.online));
 		const peers = [];
-		for (const p of (s.peers || []).slice(0, 7)) {
+		for (const p of orderedPeers.slice(0, 7)) {
 			const online = !!p.online;
 			const ms = online ? this.latMs(s, p.ip) : -1;
 			const dot = online ? 'ok' : 'off';
