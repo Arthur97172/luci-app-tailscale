@@ -1014,9 +1014,6 @@ msgstr ""
 msgid "Free space in temporary filesystem"
 msgstr ""
 
-msgid "Mirror source"
-msgstr ""
-
 msgid "Tailscale CLI is missing"
 msgstr ""
 

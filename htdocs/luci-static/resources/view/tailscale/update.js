@@ -126,16 +126,18 @@ return view.extend({
 			'<div class="prow"><span id="lpStep">' + _('Ready') + '</span><span id="lpPct"></span></div>' +
 			'<details class="tasklog" id="lpDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="lpLog"></pre></details></div>';
 		const body =
-			'<div class="grid">' + nodeCard + luciCard + '<div class="grid g2">' +
-			'<div class="card glass"><h3>' + common.icons.icon('download') + ' ' + _('Core and environment') + '</h3>' +
-			'<div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
-			'<table class="tbl core-env-tbl"><tr><th>' + _('Arch') + '</th><td id="curArch">' + val(st.arch || '—') + '</td></tr>' +
-			'<tr><th>' + _('Binary') + '</th><td id="envBinary"><span class="env-bin-path">' + val((M.bin_dir || '/opt/tailscale') + '/tailscaled') + '</span> ' +
+			'<div class="grid">' + nodeCard + luciCard +
+			'<div class="card glass core-update-card"><h3>' + common.icons.icon('download') + ' ' + _('Tailscale core update') + '</h3>' +
+			'<div class="core-overview-grid">' +
+			'<section class="core-panel core-env-panel"><div class="core-panel-title">' + _('Core and environment') + '</div>' +
+			'<div class="core-env-top"><div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
+			'<div class="core-env-facts"><div class="core-fact"><span class="stat-s">' + _('Arch') + '</span><b id="curArch">' + val(st.arch || '—') + '</b></div>' +
+			'<div class="core-fact"><span class="stat-s">' + _('Firewall') + '</span><b id="envFirewall">' + val(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</b></div></div></div>' +
+			'<div class="core-env-bin"><span class="core-env-bin-label">' + _('Binary') + '</span><div class="core-env-bin-line" id="envBinary"><span class="env-bin-path">' + val((M.bin_dir || '/opt/tailscale') + '/tailscaled') + '</span> ' +
 			(st.binary_ok ? '<span class="pill ok">' + _('Ready') + '</span>' : '<span class="pill warn">' + _('Missing') + '</span>') +
 			'<button type="button" class="iconbtn danger env-delete-btn" id="deleteCore" title="' + _('Delete Tailscale core binaries') + '" aria-label="' + _('Delete Tailscale core binaries') + '"' +
-			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></td></tr>' +
-			'<tr><th>' + _('Firewall') + '</th><td id="envFirewall">' + val(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</td></tr></table></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('refresh') + ' ' + _('Version and scheduled update') + '</h3>' +
+			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></div></div></section>' +
+			'<section class="core-panel core-version-panel"><div class="core-panel-title">' + _('Version and scheduled update') + '</div>' +
 			'<div class="ver-head"><div class="ver-main"><div class="stat-v" id="newVer">…</div><div class="stat-s" id="newSub"></div></div>' +
 			'<button type="button" class="btn sm" id="checkBtn">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button></div>' +
 			'<div class="cron-block"><div class="trow"><div class="t"><b>' + _('Enable scheduled update') + '</b></div>' +
@@ -143,20 +145,18 @@ return view.extend({
 			'<div class="collapse' + (on(Up.auto_update) ? ' open' : '') + '" id="cronFields"><div class="frow">' +
 			'<div class="field"><label>' + _('Every X days') + '</label><input id="cronDays" inputmode="numeric" value="' + val(Up.every_days || '7') + '"></div>' +
 			'<div class="field"><label>' + _('At time') + '</label><input id="cronAt" type="time" value="' + val(Up.at_time || '03:30') + '"></div></div></div>' +
-			'<div class="stat-s space-note" id="cronSpaceHint"></div></div></div>' +
+			'<div class="stat-s space-note" id="cronSpaceHint"></div></div></section>' +
 			'</div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('download') + ' ' + _('Tailscale core update') + '</h3>' +
+			'<div class="core-update-section">' +
 			'<div class="seg update-tabs" role="tablist"><button type="button" id="onlineTab" class="on" role="tab" aria-selected="true">' + _('Online download') + '</button><button type="button" id="manualTab" role="tab" aria-selected="false">' + _('Manual upload') + '</button></div>' +
 			'<div id="onlinePanel" role="tabpanel">' +
-			'<div class="frow"><div class="field channel-field"><label>' + _('Update channel') + '</label><select id="dlChannel" class="update-channel-select">' +
-			'<option value="custom" selected>' + _('GitHub build') + '</option></select><div class="stat-s space-note" id="channelSpaceHint"></div></div></div>' +
+			'<div class="frow update-source-row"><div class="field channel-field"><label for="dlChannel">' + _('Update channel') + '</label><select id="dlChannel" class="update-channel-select">' +
+			'<option value="github" selected>' + _('GitHub build') + '</option></select></div>' +
+			'<div class="field"><label for="dlVer">' + _('Version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div></div>' +
+			'<div class="stat-s space-note core-space-note" id="channelSpaceHint"></div>' +
+			'<div class="field"><label for="dlDir">' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
 			'<div class="trow rollback-row"><div class="t"><b>' + _('Automatic backup and rollback when space permits') + '</b></div><label class="switch"><input type="checkbox" id="rollbackSw"' + (on(Up.auto_rollback == null ? '1' : Up.auto_rollback) ? ' checked' : '') + '><span class="sw"></span></label><div class="field rollback-wait"><label for="serviceWaitSeconds">' + _('Health check (s)') + '</label><input id="serviceWaitSeconds" type="number" min="30" max="600" step="1" value="' + val(Up.service_wait_seconds || '180') + '"></div></div>' +
 			'<div class="stat-s space-note" id="rollbackHint"></div>' +
-			'<div id="customFields"><div class="frow">' +
-			'<div class="field"><label>' + _('Mirror source') + '</label><select id="dlSrc">' + sourceOptions.map((x, i) => '<option value="' + common.main.esc(x) + '"' + (i === 0 ? ' selected' : '') + '>' + common.main.esc(sourceLabel(x)) + '</option>').join('') + '</select></div>' +
-			'<div class="field"><label>' + _('Version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div>' +
-			'</div></div>' +
-			'<div class="field"><label>' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
 			'<div class="field update-action"><div class="stat-s space-note" id="dlSpaceHint"></div><div class="btnrow"><button type="button" class="btn sm primary" id="dlBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div></div>' +
 			'<div class="progress"><i id="dlBar"></i></div>' +
 			'<div class="prow"><span id="dlStep">' + _('Ready') + '</span><span id="dlPct"></span></div>' +
@@ -171,6 +171,7 @@ return view.extend({
 			'<div class="progress"><i id="manualBar"></i></div><div class="prow"><span id="manualStep">' + _('Ready') + '</span><span id="manualPct"></span></div>' +
 			'<div class="btnrow" id="manualCancelRow" style="display:none"><button type="button" class="btn sm" id="manualCancelBtn">' + _('Cancel task') + '</button></div>' +
 			'<details class="tasklog" id="manualDet" style="display:none"><summary>' + _('Task log') + '</summary><pre class="log" id="manualLog"></pre></details></div></div>' +
+			'</div>' +
 			'</div>';
 		const d = document.createElement('div');
 		d.className = 'cbi-map';
@@ -293,7 +294,7 @@ return view.extend({
 		};
 		resetAction = null;
 		captureAction = null;
-		const resetFields = ['dlChannel', 'rollbackSw', 'serviceWaitSeconds', 'dlSrc', 'dlDir', 'cronSw', 'cronDays', 'cronAt'];
+		const resetFields = ['rollbackSw', 'serviceWaitSeconds', 'dlDir', 'cronSw', 'cronDays', 'cronAt'];
 		let initialState = common.main.snapshotFields(root, resetFields);
 		const captureResetState = () => {
 			initialState = common.main.snapshotFields(root, resetFields);
@@ -375,9 +376,8 @@ return view.extend({
 				reject(error);
 			});
 		});
-		const orderOf = () => sourceOptions;
 		const sourceList = () => (coreSrc && coreSrc.sources) || [];
-		const selectedMirror = () => q('#dlSrc').value || orderOf()[0] || '';
+		const selectedMirror = () => sourceOptions[0] || '';
 		const selectedSource = () => selectedMirror();
 		const mirrorOrder = (source) => [source].concat(sourceOptions.filter((item) => item !== source));
 		const luciMirror = () => (((luciSrc && luciSrc.sources) || [])[0] || {}).name || selectedMirror();
@@ -486,12 +486,12 @@ return view.extend({
 		};
 		const loadSelectedVersionFiles = (source, version) => {
 			return loadVersionFiles('tailscale', source, version).then((files) => {
-				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
+				if (root.isConnected && source === selectedSource() && q('#dlVer').value === version) {
 					updateMatchedDownload();
 				}
 				return files;
 			}).catch(() => {
-				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
+				if (root.isConnected && source === selectedSource() && q('#dlVer').value === version) {
 					q('#matchedDownload').style.display = 'none';
 					q('#matchedDownloadState').textContent = _('No matching cached download is available');
 				}
@@ -541,7 +541,7 @@ return view.extend({
 				if (!result || !result.ok || !Array.isArray(result.files)) throw new Error(result && result.error || 'files');
 				entry.files = entry.files || {};
 				entry.files[version] = result.files;
-				if (proj === 'tailscale' && q('#dlSrc').value === source && q('#dlVer').value === version)
+				if (proj === 'tailscale' && source === selectedSource() && q('#dlVer').value === version)
 					updateMatchedDownload();
 				if (proj === 'luci-app-tailscale') paintLuci();
 				return result.files;
@@ -619,9 +619,6 @@ return view.extend({
 				() => requestId === coreRequestId && root.isConnected,
 				(mirror) => { q('#newSub').textContent = _('Loading versions') + ' · ' + sourceLabel(mirror); },
 				(result) => {
-					const mirrorChanged = q('#dlSrc').value !== result.mirror;
-					q('#dlSrc').value = result.mirror;
-					if (mirrorChanged) loadLuciSource(result.mirror, force);
 					coreSrc = result.data;
 					updateLatest();
 				},
@@ -1088,20 +1085,15 @@ return view.extend({
 				if (manualUploadRequest) manualUploadRequest.abort();
 				common.api.cancelTask(activeTask.id).catch(() => {});
 			});
-			const syncChannelView = () => {
+			const syncUpdateView = () => {
 				syncSpaceControls();
 				updateMatchedDownload();
 			};
-			syncChannelView();
+			syncUpdateView();
 			q('#rollbackSw').addEventListener('change', syncSpaceControls);
 			q('#serviceWaitSeconds').addEventListener('change', () => { q('#serviceWaitSeconds').value = serviceWaitSeconds(); syncSpaceControls(); });
-			q('#dlSrc').addEventListener('change', () => {
-				updateMatchedDownload();
-				loadCoreSource(selectedSource());
-				loadLuciSource(selectedMirror());
-			});
 			q('#dlVer').addEventListener('change', () => {
-				loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value);
+				loadSelectedVersionFiles(selectedSource(), q('#dlVer').value);
 				updateMatchedDownload();
 			});
 			q('#checkBtn').addEventListener('click', () => refreshSource('tailscale'));
@@ -1133,12 +1125,9 @@ return view.extend({
 				syncSpaceControls();
 			});
 			resetAction = () => {
-				const previousSource = q('#dlSrc').value;
 				common.main.restoreFields(root, initialState);
 				q('#cronFields').classList.toggle('open', q('#cronSw').checked);
-				syncChannelView();
-				if (q('#dlSrc').value !== previousSource)
-					loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value);
+				syncUpdateView();
 			};
 			fillSources();
 			setTimeout(() => common.api.getStatus().then(applyStatus).catch(() => {}), 1000);

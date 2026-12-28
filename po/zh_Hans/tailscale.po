@@ -1019,9 +1019,6 @@ msgstr "安装目录所在文件系统可用空间"
 msgid "Free space in temporary filesystem"
 msgstr "临时目录所在文件系统可用空间"
 
-msgid "Mirror source"
-msgstr "镜像源"
-
 msgid "Tailscale CLI is missing"
 msgstr "Tailscale 命令行程序缺失"
 
