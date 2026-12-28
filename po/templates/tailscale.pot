@@ -873,13 +873,19 @@ msgstr ""
 msgid "Tailnet status"
 msgstr ""
 
-msgid "CPU usage"
+msgid "Tailscale CPU"
 msgstr ""
 
-msgid "Memory usage"
+msgid "Tailscale memory"
 msgstr ""
 
-msgid "CPU usage of the tailscaled process; one full CPU core = 100%"
+msgid "System memory"
+msgstr ""
+
+msgid "System load"
+msgstr ""
+
+msgid "tailscaled process current CPU usage: %s of one core"
 msgstr ""
 
 msgid "Resident memory (RSS) used by the tailscaled process"
@@ -1063,15 +1069,6 @@ msgid "Waiting for the Tailscale service"
 msgstr ""
 
 msgid "Insufficient free space for this update"
-msgstr ""
-
-msgid "Disk usage"
-msgstr ""
-
-msgid "Temp space usage"
-msgstr ""
-
-msgid "Used %s / %s"
 msgstr ""
 
 msgid "Total downloaded"

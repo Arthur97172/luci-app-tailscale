@@ -261,4 +261,3 @@ body[data-page^="admin-services-tailscale"] #tabmenu > ul.tabs{
   #app .settings-page .route-custom-row{grid-template-columns:minmax(0,60%) auto}
   #app #dlVer,#app #dlDir{width:60%}
 }
-

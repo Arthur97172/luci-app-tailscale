@@ -232,8 +232,8 @@ return view.extend({
 			'<div class="traffic-x-axis" id="totalTrafficXAxis" aria-hidden="true"><span style="left:0">-90s</span><span style="left:33.333%">-60s</span><span style="left:66.667%">-30s</span><span style="left:100%">' + _('Now') + '</span></div>' +
 			'</div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('dashboard') + ' ' + _('System resources') + '</h3><div class="perf">' +
-			ring('cpu', '#4cc2ff', _('CPU usage')) + ring('mem', '#7b61ff', _('Memory usage')) +
-			ring('install', '#34d399', _('Disk usage')) + ring('tmp', '#f5a524', _('Temp space usage')) + '</div></div>' +
+			ring('sysload', '#f5a524', _('System load')) + ring('sysmem', '#34d399', _('System memory')) +
+			ring('cpu', '#4cc2ff', _('Tailscale CPU')) + ring('mem', '#7b61ff', _('Tailscale memory')) + '</div></div>' +
 			'<div class="card glass topology-card"><div class="topology-header"><div class="topology-title"><h3>' + common.icons.icon('network') + ' ' + _('Topology') + '</h3>' +
 			'<span class="stat-s" id="topoNote"></span></div>' +
 			'<div class="tlegend topology-legend">' +
@@ -264,16 +264,6 @@ return view.extend({
 			root.querySelector('#' + id + 'Pct').textContent = pct;
 			root.querySelector('#' + id + 'Abs').textContent = abs;
 			root.querySelector('#' + id + 'RingBox').title = title || '';
-		};
-		const spaceRing = (id, space) => {
-			const free = Number(space && space.free_bytes), total = Number(space && space.total_bytes);
-			if (free >= 0 && total > 0) {
-				const used = Math.max(0, total - free), usedText = common.main.fmtBytes(used), totalText = common.main.fmtBytes(total);
-				const title = (space.path ? space.path + ' · ' : '') + _('Used %s / %s').format(usedText, totalText);
-				setRing(id, used / total, (used / total * 100).toFixed(1) + '%', usedText, title);
-			}
-			else
-				setRing(id, 0, '—', _('Unavailable'), '');
 		};
 		if (s.running)
 			prevCpuSample = cpuSample(s);
@@ -520,15 +510,31 @@ return view.extend({
 				lastCpu = 0;
 				prevCpuSample = null;
 			}
-			setRing('cpu', lastCpu / 100, st.running ? lastCpu.toFixed(1) + '%' : '0%', _('%d cores').format(coreCount(st)), _('CPU usage of the tailscaled process; one full CPU core = 100%'));
+			const cpuCores = coreCount(st), cpuVal = lastCpu.toFixed(2);
+			setRing('cpu', lastCpu / 100, st.running ? lastCpu.toFixed(1) + '%' : '0%', (st.running ? cpuVal : '0.00') + ' / ' + _('%d cores').format(cpuCores), st.running ? _('tailscaled process current CPU usage: %s of one core').format(cpuVal + '%') : _('Unavailable'));
 			const mt = +st.mem_total || 0, rss = +st.tailscale_mem_kb || 0;
 			if (mt > 0 && st.running)
 				setRing('mem', rss / mt, (Math.max(0, rss / mt) * 100).toFixed(1) + '%', common.main.fmtBytes(rss * 1024), _('Resident memory (RSS) used by the tailscaled process'));
 			else
 				setRing('mem', 0, st.running ? '—' : '0%', st.running ? '—' : '0 B', _('Resident memory (RSS) used by the tailscaled process'));
-			const spaces = st.disk_spaces || {};
-			spaceRing('install', spaces.install);
-			spaceRing('tmp', spaces.temporary);
+			const memTotal = +st.mem_total || 0, memAvail = +st.mem_avail || 0;
+			if (memTotal > 0) {
+				const used = Math.max(0, memTotal - memAvail), usedText = common.main.fmtBytes(used * 1024), totalText = common.main.fmtBytes(memTotal * 1024);
+				setRing('sysmem', used / memTotal, (used / memTotal * 100).toFixed(1) + '%', usedText, _('System memory') + ' · ' + usedText + ' / ' + totalText);
+			}
+			else {
+				setRing('sysmem', 0, '—', _('Unavailable'), '');
+			}
+			const loadRaw = st.load1;
+			const load = loadRaw === '' || loadRaw == null ? NaN : Number(loadRaw);
+			const cores = coreCount(st);
+			if (Number.isFinite(load)) {
+				const loadText = load.toFixed(2), loadPct = Math.min(100, load / Math.max(1, cores) * 100);
+				setRing('sysload', load / Math.max(1, cores), loadPct.toFixed(1) + '%', loadText + ' / ' + _('%d cores').format(cores), _('System load') + ' · ' + loadText + ' / ' + _('%d cores').format(cores));
+			}
+			else {
+				setRing('sysload', 0, '—', _('Unavailable'), '');
+			}
 		};
 		const openLogin = () => {
 			if (busy || loginBusy)
