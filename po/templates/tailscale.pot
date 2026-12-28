@@ -339,9 +339,6 @@ msgstr ""
 msgid "Filter forwarded traffic using connection state tracking."
 msgstr ""
 
-msgid "Firewall"
-msgstr ""
-
 msgid "Firewall forwarding"
 msgstr ""
 

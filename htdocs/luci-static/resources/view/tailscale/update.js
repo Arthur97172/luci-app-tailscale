@@ -129,15 +129,15 @@ return view.extend({
 			'<div class="grid">' + nodeCard + luciCard +
 			'<div class="card glass core-update-card"><h3>' + common.icons.icon('download') + ' ' + _('Tailscale core update') + '</h3>' +
 			'<div class="core-summary">' +
-			'<div class="core-summary-head"><div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
-			'<div class="core-env-facts"><div class="core-fact"><span class="stat-s">' + _('Arch') + '</span><b id="curArch">' + val(st.arch || '—') + '</b></div>' +
-			'<div class="core-fact"><span class="stat-s">' + _('Firewall') + '</span><b id="envFirewall">' + val(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</b></div></div></div>' +
+			'<div class="core-summary-head"><div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div></div>' +
 			'<div class="core-update-state"><div class="stat-s core-update-status" id="newSub"></div>' +
 			'<button type="button" class="btn sm" id="checkBtn">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button></div>' +
+			'<div class="core-env-meta">' +
+			'<div class="core-env-arch"><span class="stat-s">' + _('Arch') + '</span><b id="curArch">' + val(st.arch || '—') + '</b></div>' +
 			'<div class="core-env-bin"><span class="core-env-bin-label">' + _('Binary') + '</span><div class="core-env-bin-line" id="envBinary"><span class="env-bin-path">' + val((M.bin_dir || '/opt/tailscale') + '/tailscaled') + '</span> ' +
 			(st.binary_ok ? '<span class="pill ok">' + _('Ready') + '</span>' : '<span class="pill warn">' + _('Missing') + '</span>') +
 			'<button type="button" class="iconbtn danger env-delete-btn" id="deleteCore" title="' + _('Delete Tailscale core binaries') + '" aria-label="' + _('Delete Tailscale core binaries') + '"' +
-			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></div></div></div>' +
+			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></div></div></div></div>' +
 			'<div class="cron-block"><div class="trow"><div class="t"><b>' + _('Enable scheduled update') + '</b></div>' +
 			'<label class="switch"><input type="checkbox" id="cronSw"' + (on(Up.auto_update) ? ' checked' : '') + '><span class="sw"></span></label></div>' +
 			'<div class="collapse' + (on(Up.auto_update) ? ' open' : '') + '" id="cronFields"><div class="frow">' +
@@ -420,8 +420,6 @@ return view.extend({
 				q('#curVer').textContent = status.version ? ('' + status.version).split(/[ \n]/)[0] : '—';
 			if (status.arch != null)
 				q('#curArch').textContent = status.arch || '—';
-			if (status.fw_driver != null)
-				q('#envFirewall').textContent = status.fw_driver === 'none' ? _('None') : status.fw_driver;
 			if (status.disk_spaces) spaceData = status.disk_spaces;
 			syncSpaceControls();
 			updateMatchedDownload();

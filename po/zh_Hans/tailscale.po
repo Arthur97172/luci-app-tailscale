@@ -344,9 +344,6 @@ msgstr "文件"
 msgid "Filter forwarded traffic using connection state tracking."
 msgstr "根据连接状态跟踪过滤转发流量。"
 
-msgid "Firewall"
-msgstr "防火墙"
-
 msgid "Firewall forwarding"
 msgstr "防火墙放行"
 
