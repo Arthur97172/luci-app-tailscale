@@ -980,9 +980,6 @@ msgstr "用户态"
 msgid "Verifying"
 msgstr "校验中"
 
-msgid "Version"
-msgstr "版本"
-
 msgid "Wait time in seconds before restarting the daemon after it exits."
 msgstr "守护进程退出后等待重启的时间，单位为秒。"
 
@@ -1016,11 +1013,8 @@ msgstr "Tailscale 命令行程序缺失"
 msgid "Unavailable"
 msgstr "不可用"
 
-msgid "Update channel"
-msgstr "更新渠道"
-
-msgid "GitHub build"
-msgstr "GitHub 编译"
+msgid "GitHub version"
+msgstr "GitHub 版本"
 
 msgid "Choose local subnet"
 msgstr "选择本地子网"
@@ -1156,9 +1150,6 @@ msgstr "覆盖二进制前无法停止 Tailscale"
 
 msgid "Tailscale failed to restart"
 msgstr "Tailscale 重启失败"
-
-msgid "Manual upload does not change the online update channel."
-msgstr "手动上传不会更改当前在线更新渠道。"
 
 msgid "e.g. router-01"
 msgstr "例如 router-01"

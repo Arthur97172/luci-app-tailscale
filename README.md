@@ -91,7 +91,7 @@ apk del luci-app-tailscale        # OpenWrt 25.12+
 - Tailscale 核心更新：已安装版本、架构、二进制路径与就绪状态、更新检查、定时更新与在线 / 手动安装统一显示在同一卡片中，不再拆分独立小功能区。
 - 版本与更新检查：界面仅显示已安装版本，状态行显示「已是最新」或「可更新至 x.y.z」等信息，并支持手动检查更新。
 - 定时更新：可通过 cron 每隔 X 天在指定时间自动检查并更新，并设置备份与回滚策略。
-- 更新渠道：在线下载仅保留统一的「GitHub 编译」渠道，从 GitHub 仓库 [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build) 获取自动同步编译的官方 Tailscale 内核；可选择版本，文件与架构会按当前设备自动匹配。
+- GitHub 版本：在线下载从 GitHub 仓库 [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build) 获取自动同步编译的官方 Tailscale 内核，直接选择版本；文件与架构会按当前设备自动匹配。
 - 在线检查与下载安装：文件与架构按当前设备自动匹配；安装前动态检查临时分区、安装分区与备份空间。
 - 自动备份与回滚：更新前备份现有二进制，更新后等待服务健康检查；失败时自动恢复原版本。
 - 手动上传：支持直接上传 `.tar.gz` / `.tgz` 压缩包（自动解压并提取 `tailscaled`）或解压后的 `tailscaled` 二进制，先在内存 / 临时目录暂存并校验版本，再覆盖安装，不影响在线更新通道。

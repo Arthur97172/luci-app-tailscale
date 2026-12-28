@@ -147,9 +147,7 @@ return view.extend({
 			'<div class="core-update-section">' +
 			'<div class="seg update-tabs" role="tablist"><button type="button" id="onlineTab" class="on" role="tab" aria-selected="true">' + _('Online download') + '</button><button type="button" id="manualTab" role="tab" aria-selected="false">' + _('Manual upload') + '</button></div>' +
 			'<div id="onlinePanel" role="tabpanel">' +
-			'<div class="frow update-source-row"><div class="field channel-field"><label for="dlChannel">' + _('Update channel') + '</label><select id="dlChannel" class="update-channel-select">' +
-			'<option value="github" selected>' + _('GitHub build') + '</option></select></div>' +
-			'<div class="field"><label for="dlVer">' + _('Version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div></div>' +
+			'<div class="field update-source-row"><label for="dlVer">' + _('GitHub version') + '</label><select id="dlVer"><option value="">' + _('Loading versions') + '</option></select></div>' +
 			'<div class="stat-s space-note core-space-note" id="channelSpaceHint"></div>' +
 			'<div class="field"><label for="dlDir">' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
 			'<div class="trow rollback-row"><div class="t"><b>' + _('Automatic backup and rollback when space permits') + '</b></div><label class="switch"><input type="checkbox" id="rollbackSw"' + (on(Up.auto_rollback == null ? '1' : Up.auto_rollback) ? ' checked' : '') + '><span class="sw"></span></label><div class="field rollback-wait"><label for="serviceWaitSeconds">' + _('Health check (s)') + '</label><input id="serviceWaitSeconds" type="number" min="30" max="600" step="1" value="' + val(Up.service_wait_seconds || '180') + '"></div></div>' +
@@ -163,7 +161,7 @@ return view.extend({
 			'<div class="manual-resources"><div class="btnrow artifact-links"><a class="btn sm" id="githubArtifactLink" href="https://github.com/Arthur97172/tailscale-build/releases" target="_blank" rel="noopener noreferrer">' + _('GitHub artifacts') + '</a></div>' +
 				'<div class="stat-s cached-download"><a id="matchedDownload" href="#" target="_blank" rel="noopener noreferrer" style="display:none"></a><span id="matchedDownloadState">' + _('Matching device download link is being resolved') + '</span></div></div>' +
 				'<div class="field"><label>' + _('Tailscale core file') + '</label><input id="manualFile" class="manual-file-input" type="file" accept="*/*"><div class="stat-s" id="manualFileInfo"></div></div>' +
-			'<div class="stat-s update-hint">' + _('The file is staged in RAM, verified, decompressed if needed, then written over the installed binary before the service restarts.') + '<br>' + _('Keep a LAN session open during restart; a Tailscale-only session will disconnect.') + '<br>' + _('Manual upload does not change the online update channel.') + '</div>' +
+			'<div class="stat-s update-hint">' + _('The file is staged in RAM, verified, decompressed if needed, then written over the installed binary before the service restarts.') + '<br>' + _('Keep a LAN session open during restart; a Tailscale-only session will disconnect.') + '</div>' +
 			'<div class="btnrow"><button type="button" class="btn primary" id="manualUploadBtn" disabled>' + common.icons.icon('download') + ' <span>' + _('Upload and install') + '</span></button></div>' +
 			'<div class="progress"><i id="manualBar"></i></div><div class="prow"><span id="manualStep">' + _('Ready') + '</span><span id="manualPct"></span></div>' +
 			'<div class="btnrow" id="manualCancelRow" style="display:none"><button type="button" class="btn sm" id="manualCancelBtn">' + _('Cancel task') + '</button></div>' +

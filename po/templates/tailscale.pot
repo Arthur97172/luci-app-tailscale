@@ -975,9 +975,6 @@ msgstr ""
 msgid "Verifying"
 msgstr ""
 
-msgid "Version"
-msgstr ""
-
 msgid "Wait time in seconds before restarting the daemon after it exits."
 msgstr ""
 
@@ -1011,10 +1008,7 @@ msgstr ""
 msgid "Unavailable"
 msgstr ""
 
-msgid "Update channel"
-msgstr ""
-
-msgid "GitHub build"
+msgid "GitHub version"
 msgstr ""
 
 msgid "Choose local subnet"
@@ -1150,9 +1144,6 @@ msgid "Could not stop Tailscale before replacing the binary"
 msgstr ""
 
 msgid "Tailscale failed to restart"
-msgstr ""
-
-msgid "Manual upload does not change the online update channel."
 msgstr ""
 
 msgid "e.g. router-01"
