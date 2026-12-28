@@ -47,7 +47,7 @@ return view.extend({
 			'<pre class="log" id="log-run">' + common.main.esc(g.logread || logLoading) + '</pre>' +
 			'<pre class="log" id="log-cmd" style="display:none">' + common.main.esc(g.backend_log || '') + '</pre>' +
 			'<pre class="log" id="log-st" style="display:none">' + common.main.esc(g.status || '') + '</pre></div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('doc') + ' ' + _('Log settings') + '</h3>' +
+			'<div class="card glass"><h3>' + common.icons.icon('settings') + ' ' + _('Log settings') + '</h3>' +
 			'<div class="trow"><div class="t"><b>' + _('Enable daemon and Tailscale command logs') + '</b><span class="setting-desc">' + _('Write daemon and Tailscale command output to the local log.') + '</span></div><label class="switch"><input type="checkbox" id="t_log_enabled"' + (on(M.log_enabled) ? ' checked' : '') + '><span class="sw"></span></label></div>' +
 			'<div class="collapse' + (on(M.log_enabled) ? ' open' : '') + '" id="logFields">' +
 			'<div class="field"><label>' + _('Log size limit') + '</label><input id="f_log_limit_kb" inputmode="numeric" value="' + val(M.log_limit_kb || '300') + '"><div class="stat-s setting-desc">' + _('Maximum retained log size in kilobytes; older output is truncated.') + '</div></div>' +

@@ -65,8 +65,8 @@
 #app .core-env-arch{display:flex;align-items:baseline;gap:8px;font-size:12.5px;line-height:1.5}
 #app .core-env-arch b{font-weight:600;overflow-wrap:anywhere}
 #app .core-env-bin{display:flex;align-items:flex-start;gap:10px}
-#app .core-env-bin-label{flex:none;color:var(--muted);font-size:12px;line-height:24px}
-#app .core-env-bin-line{display:flex;align-items:center;gap:6px 8px;flex:1 1 180px;flex-wrap:wrap;min-width:0;line-height:1.5}
+#app .core-env-bin-label{flex:none;color:var(--muted);font-size:12px;line-height:32px}
+#app .core-env-bin-line{display:flex;align-items:center;gap:6px 8px;flex:1 1 180px;flex-wrap:wrap;min-width:0;min-height:32px;line-height:1.5}
 #app .core-env-bin-line .env-bin-path{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 #app .core-env-bin-line .env-delete-btn{margin-left:0;vertical-align:0}
 #app .core-update-section{padding-top:12px;border-top:1px dashed var(--edge)}

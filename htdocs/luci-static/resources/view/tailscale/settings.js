@@ -112,7 +112,7 @@ return view.extend({
 			'<option value="tun"' + (M.mode !== 'userspace' ? ' selected' : '') + '>' + _('TUN') + '</option>' +
 			'<option value="userspace"' + (M.mode === 'userspace' ? ' selected' : '') + '>' + _('Userspace') + '</option></select></div></div></div>' +
 			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Firewall settings') + '</h3>' +
-			'<div class="stat-s fw-state"><span id="fwDriverSt">' + common.main.esc(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</span> · <span id="fwZoneSt">' +
+			'<div class="stat-s fw-state"><span id="fwZoneSt">' +
 			(st.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>') + '</span></div>' +
 			'<div class="frow"><div class="field">' + this.fieldLabel(_('Zone name'), null, _('Firewall zone associated with the Tailscale interface and its input, output, and forwarding policies.')) + '<input id="f_zone_name" value="' + val(N.zone_name || 'tailscale') + '"></div>' +
 			'<div class="field">' + this.fieldLabel(_('On conflict with existing Zone'), null, _('Choose whether applying settings replaces a zone with the same name or leaves the existing zone unchanged.')) + '<select id="f_conflicts">' +
@@ -181,9 +181,6 @@ return view.extend({
 			const iface = q('#ifaceSt');
 			if (iface)
 				iface.innerHTML = status.fw_iface ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>';
-			const fwDriver = q('#fwDriverSt');
-			if (fwDriver)
-				fwDriver.textContent = status.fw_driver === 'none' ? _('None') : (status.fw_driver || _('None'));
 			const fwZone = q('#fwZoneSt');
 			if (fwZone)
 				fwZone.innerHTML = status.fw_zone ? '<span class="pill ok">' + _('Exists') + '</span>' : '<span class="pill">' + _('Missing') + '</span>';
