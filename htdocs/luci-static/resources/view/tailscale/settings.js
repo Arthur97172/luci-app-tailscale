@@ -143,7 +143,7 @@ return view.extend({
 			this.toggle('t_use_exit_node', _('Use exit node'), exitNodeEnabled, '--exit-node', _('Route this device\'s internet-bound traffic through the selected peer.')) +
 			'<div class="collapse exit-node-settings' + (exitNodeEnabled ? ' open' : '') + '" id="exitNodeFields"><div class="field"><label>' + _('Choose exit node') + '</label><select id="exitSel">' + exits + '</select></div></div>' +
 			'</div>' +
-			'<div class="card glass"><h3>' + common.icons.icon('shield') + ' ' + _('Guard and advanced') + '</h3><div class="frow">' +
+			'<div class="card glass"><h3>' + common.icons.icon('sliders') + ' ' + _('Service supervision & paths') + '</h3><div class="frow">' +
 			'<div class="field"><label>' + _('Boot delay') + '</label><input id="f_start_delay" value="' + val(M.start_delay || '0') + '"><div class="stat-s setting-desc">' + _('Delay in seconds; only applied when router uptime is under 120 seconds.') + '</div></div>' +
 			'<div class="field"><label>' + _('Respawn threshold') + '</label><input id="f_respawn_threshold" value="' + val(M.respawn_threshold || '3600') + '"><div class="stat-s setting-desc">' + _('Time window in seconds in which repeated daemon exits are counted as crashes.') + '</div></div>' +
 			'<div class="field"><label>' + _('Respawn timeout') + '</label><input id="f_respawn_timeout" value="' + val(M.respawn_timeout || '5') + '"><div class="stat-s setting-desc">' + _('Wait time in seconds before restarting the daemon after it exits.') + '</div></div>' +

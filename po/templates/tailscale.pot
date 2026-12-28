@@ -357,7 +357,7 @@ msgstr ""
 msgid "GitHub"
 msgstr ""
 
-msgid "Guard and advanced"
+msgid "Service supervision & paths"
 msgstr ""
 
 msgid "Hostname"
