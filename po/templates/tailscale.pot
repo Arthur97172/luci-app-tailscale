@@ -1008,43 +1008,13 @@ msgstr ""
 msgid "Binary layout will switch to the selected channel"
 msgstr ""
 
-msgid "Channel switch failed"
-msgstr ""
-
-msgid "Current binary footprint"
-msgstr ""
-
-msgid "Download archive"
-msgstr ""
-
-msgid "Free space in download cache"
-msgstr ""
-
 msgid "Free space in install filesystem"
 msgstr ""
 
 msgid "Free space in temporary filesystem"
 msgstr ""
 
-msgid "Installed version is newer than selected channel; automatic downgrade was refused"
-msgstr ""
-
 msgid "Mirror source"
-msgstr ""
-
-msgid "Official architecture"
-msgstr ""
-
-msgid "Official channel only supports the latest stable version"
-msgstr ""
-
-msgid "Official static Linux update"
-msgstr ""
-
-msgid "Official Tailscale"
-msgstr ""
-
-msgid "Official update failed"
 msgstr ""
 
 msgid "Tailscale CLI is missing"
@@ -1104,9 +1074,6 @@ msgstr ""
 msgid "Available space is checked when the update starts."
 msgstr ""
 
-msgid "Space is checked dynamically from the package, installed binaries, and available backup locations when the update runs."
-msgstr ""
-
 msgid "Required space is checked dynamically using the actual download and binary sizes."
 msgstr ""
 
@@ -1141,9 +1108,6 @@ msgid "GitHub artifacts"
 msgstr ""
 
 msgid "Matching device download link is being resolved"
-msgstr ""
-
-msgid "A direct archive link is not available for the official channel"
 msgstr ""
 
 msgid "No matching cached download is available"

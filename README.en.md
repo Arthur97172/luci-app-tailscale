@@ -90,8 +90,8 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 - Refresh peer latency and copy peer IPs.
 - Core and environment: shows the installed version, architecture, binary path and readiness, and the current firewall driver; plugin-managed core binaries can be deleted here.
 - Version and scheduled update: run a cron job every X days at a chosen time to check for and install updates automatically, with configurable backup and rollback behaviour.
-- Update channel: the default Custom channel fetches the automatically synced builds of the official Tailscale core from the GitHub repository [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build); you can also switch to the Official channel (official static Linux builds from `pkgs.tailscale.com`, latest stable only). Select a version; the file and architecture are matched automatically to the current device.
-- Online check and install: shows the current version and latest version and automatically matches the file and architecture to the current device; it checks free space in the download cache, install filesystem, temporary filesystem and backup locations dynamically before installing.
+- Update channel: fetches the automatically synced builds of the official Tailscale core from the GitHub repository [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build) (the online download page offers "GitHub build"). Select a version; the file and architecture are matched automatically to the current device.
+- Online check and install: shows the current version and latest version and automatically matches the file and architecture to the current device; it checks free space in the temporary filesystem, install filesystem and backup locations dynamically before installing.
 - Automatic backup and rollback: the existing binaries are backed up before an update and the service health is checked afterwards; failures restore the previous version automatically.
 - Manual upload: upload a `.tar.gz` / `.tgz` archive (automatically extracted to locate `tailscaled`) or an extracted `tailscaled` binary; it is staged in RAM / temp storage, version-checked, then installed over the existing binary without changing the online update channel.
 - LuCI app update: check for and update `luci-app-tailscale` itself as well.
@@ -124,9 +124,9 @@ The Runtime log tab collects log viewing and log settings.
 ## Security notes
 
 - All management operations go through LuCI authentication and rpcd ACL authorization. The ACL only grants the `tailscale` ubus object methods, read/write access to the `tailscale` UCI configuration, write access to `/tmp/tailscale/manual/*`, and `cgi-io` upload permission.
-- The login Auth Key, control server, proxies, logging and update channel are stored in `/etc/config/tailscale` (UCI); the node identity and keys live in the state directory (default `/etc/tailscale`). Anyone with LuCI admin access can read or change this information, so protect your LuCI admin credentials and device access.
+- The login Auth Key, control server, proxies, logging and update settings are stored in `/etc/config/tailscale` (UCI); the node identity and keys live in the state directory (default `/etc/tailscale`). Anyone with LuCI admin access can read or change this information, so protect your LuCI admin credentials and device access.
 - The Network settings page modifies plugin-marked (`ts_managed`) interfaces, zones and forwarding rules in `/etc/config/network` and `/etc/config/firewall`; stopping the service or uninstalling removes those managed entries (the network reload behaviour can be configured).
-- Core updates download by default from the Releases of the GitHub repository `Arthur97172/tailscale-build`; the official `pkgs.tailscale.com` endpoint is also supported. Downloads are checked for size / checksums and the resulting binary version, and failures roll back automatically. Manually uploaded files are only staged in `/tmp/tailscale/manual` and installed when the administrator requests it.
+- Core updates download from the Releases of the GitHub repository `Arthur97172/tailscale-build`. Downloads are checked for size / checksums and the resulting binary version, and failures roll back automatically. Manually uploaded files are only staged in `/tmp/tailscale/manual` and installed when the administrator requests it.
 - Update tasks, logs and temporary files live in the configured temp directory (default `/tmp/tailscale`), and logs are truncated at the configured size limit.
 - All page output is escaped before being written to the DOM; node names, logs and command output are never executed as HTML.
 - Updating the LuCI app itself installs the matching package through the system package manager (opkg / apk).
@@ -181,7 +181,7 @@ luci-app-tailscale/
 
 - Runtime: `luci-base`, `rpcd-mod-ucode`, `ucode-mod-fs`, `ucode-mod-uci`, `ucode-mod-ubus`, `ucode-mod-html`, `curl`.
 - Provided by the system: BusyBox, `/etc/init.d/network`, `firewall4` (`fw4`), procd.
-- Tailscale core: `tailscaled` and `tailscale` must be present in the configured install directory (default `/opt/tailscale`). Install them from the Installation page via the official or custom channel, or use an existing Tailscale package on the system.
+- Tailscale core: `tailscaled` and `tailscale` must be present in the configured install directory (default `/opt/tailscale`). Install them from the Installation page, or use an existing Tailscale package on the system.
 
 ## Building
 

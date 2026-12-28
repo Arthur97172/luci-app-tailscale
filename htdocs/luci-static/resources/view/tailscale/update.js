@@ -72,8 +72,7 @@ return view.extend({
 		const val = (v) => common.main.esc(v == null ? '' : v);
 		const ver = st.version ? ('' + st.version).split(/[ \n]/)[0] : '';
 		const sourceOptions = ['github'];
-		const channelLabel = (x) => x === 'official' ? _('Official Tailscale') : _('GitHub build');
-		const sourceLabel = (x) => x === 'github' ? _('GitHub') : x === 'official' ? _('Official Tailscale') : x;
+		const sourceLabel = (x) => x === 'github' ? _('GitHub') : x;
 		const hasInitialNodeStatus = Object.keys(st).length > 0;
 		const regions = Array.isArray(st.derp_regions) ? st.derp_regions : [];
 		const rawRegion = '' + (M.derp_preferred_region || '0');
@@ -150,10 +149,7 @@ return view.extend({
 			'<div class="seg update-tabs" role="tablist"><button type="button" id="onlineTab" class="on" role="tab" aria-selected="true">' + _('Online download') + '</button><button type="button" id="manualTab" role="tab" aria-selected="false">' + _('Manual upload') + '</button></div>' +
 			'<div id="onlinePanel" role="tabpanel">' +
 			'<div class="frow"><div class="field channel-field"><label>' + _('Update channel') + '</label><select id="dlChannel" class="update-channel-select">' +
-			'<option value="custom"' + (Up.channel !== 'official' ? ' selected' : '') + '>' + channelLabel('custom') + '</option>' +
-			'<option value="official"' + (Up.channel === 'official' ? ' selected' : '') + '>' + channelLabel('official') + '</option></select><div class="stat-s space-note" id="channelSpaceHint"></div></div></div>' +
-			
-			
+			'<option value="custom" selected>' + _('GitHub build') + '</option></select><div class="stat-s space-note" id="channelSpaceHint"></div></div></div>' +
 			'<div class="trow rollback-row"><div class="t"><b>' + _('Automatic backup and rollback when space permits') + '</b></div><label class="switch"><input type="checkbox" id="rollbackSw"' + (on(Up.auto_rollback == null ? '1' : Up.auto_rollback) ? ' checked' : '') + '><span class="sw"></span></label><div class="field rollback-wait"><label for="serviceWaitSeconds">' + _('Health check (s)') + '</label><input id="serviceWaitSeconds" type="number" min="30" max="600" step="1" value="' + val(Up.service_wait_seconds || '180') + '"></div></div>' +
 			'<div class="stat-s space-note" id="rollbackHint"></div>' +
 			'<div id="customFields"><div class="frow">' +
@@ -162,14 +158,6 @@ return view.extend({
 			'</div></div>' +
 			'<div class="field"><label>' + _('Install dir') + '</label><input id="dlDir" value="' + val(M.bin_dir || '/opt/tailscale') + '"></div>' +
 			'<div class="field update-action"><div class="stat-s space-note" id="dlSpaceHint"></div><div class="btnrow"><button type="button" class="btn sm primary" id="dlBtn">' + common.icons.icon('download') + ' <span>' + _('Download and install') + '</span></button></div></div>' +
-			'<div class="card inset" id="officialInfo" style="display:none"><h4>' + _('Official static Linux update') + '</h4>' +
-			'<table class="tbl"><tr><th>' + _('Official architecture') + '</th><td id="officialArch">—</td></tr>' +
-			'<tr><th>' + _('Download archive') + '</th><td id="officialDownloadSize">—</td></tr>' +
-			'<tr><th>' + _('Current binary footprint') + '</th><td id="officialInstalledSize">—</td></tr>' +
-			'<tr><th>' + _('Free space in install filesystem') + '</th><td id="officialFreeBin">—</td></tr>' +
-			'<tr><th>' + _('Free space in temporary filesystem') + '</th><td id="officialFreeTmp">—</td></tr>' +
-			'<tr><th>' + _('Free space in download cache') + '</th><td id="officialFreeCache">—</td></tr></table>' +
-			'<div class="stat-s update-hint" id="officialSpaceHint">' + _('Space is checked dynamically from the package, installed binaries, and available backup locations when the update runs.') + '</div></div>' +
 			'<div class="progress"><i id="dlBar"></i></div>' +
 			'<div class="prow"><span id="dlStep">' + _('Ready') + '</span><span id="dlPct"></span></div>' +
 			'<div class="btnrow" id="dlCancelRow" style="display:none"><button type="button" class="btn sm" id="dlCancel">' + _('Cancel task') + '</button></div>' +
@@ -311,7 +299,7 @@ return view.extend({
 			initialState = common.main.snapshotFields(root, resetFields);
 		};
 		captureAction = captureResetState;
-		let coreSrc = null, luciSrc = null, customSizeKey = '', activeTask = null, taskTimer = null, manualUploadRequest = null, taskBusy = false, removeBusy = false;
+		let coreSrc = null, luciSrc = null, activeTask = null, taskTimer = null, manualUploadRequest = null, taskBusy = false, removeBusy = false;
 		const coreBinaryPresent = (status) => !!(status && (status.binary_ok || status.tailscaled_ok || status.tailscale_cli_ok));
 		const syncCoreDeleteButton = () => {
 			const button = q('#deleteCore');
@@ -324,7 +312,7 @@ return view.extend({
 				(taskBusy || removeBusy || !coreBinaryPresent(status) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button>';
 		};
 		let spaceData = st.disk_spaces || null;
-		let coreRequestId = 0, luciRequestId = 0, matchedLinkRequestId = 0, officialOptionRequest = null;
+		let coreRequestId = 0, luciRequestId = 0, matchedLinkRequestId = 0;
 		let resolvedFileCache = {}, resolvedFileRequests = {};
 		const SOURCE_TIMEOUT = 20000;
 		const SOURCE_CACHE_KEY = 'tailscale-update-source-cache-v1';
@@ -389,9 +377,8 @@ return view.extend({
 		});
 		const orderOf = () => sourceOptions;
 		const sourceList = () => (coreSrc && coreSrc.sources) || [];
-		const selectedChannel = () => q('#dlChannel').value === 'official' ? 'official' : 'custom';
 		const selectedMirror = () => q('#dlSrc').value || orderOf()[0] || '';
-		const selectedSource = () => selectedChannel() === 'official' ? 'official' : selectedMirror();
+		const selectedSource = () => selectedMirror();
 		const mirrorOrder = (source) => [source].concat(sourceOptions.filter((item) => item !== source));
 		const luciMirror = () => (((luciSrc && luciSrc.sources) || [])[0] || {}).name || selectedMirror();
 		const entryFor = () => sourceList().find((x) => x.name === selectedSource()) || { name: selectedSource(), tags: [], files: {} };
@@ -405,7 +392,6 @@ return view.extend({
 			const parts = [];
 			if (spaces.temporary) parts.push(_('Free space in temporary filesystem') + ': ' + formatBytes(spaces.temporary.free_bytes));
 			if (spaces.install) parts.push(_('Free space in install filesystem') + ': ' + formatBytes(spaces.install.free_bytes));
-			if (selectedChannel() === 'official' && spaces.cache) parts.push(_('Free space in download cache') + ': ' + formatBytes(spaces.cache.free_bytes));
 			return parts.length ? parts.join(' · ') : _('Available space is checked when the update starts.');
 		};
 		const syncSpaceControls = () => {
@@ -440,59 +426,15 @@ return view.extend({
 			if (status.fw_driver != null)
 				q('#envFirewall').textContent = status.fw_driver === 'none' ? _('None') : status.fw_driver;
 			if (status.disk_spaces) spaceData = status.disk_spaces;
-			if (selectedChannel() === 'official') updateOfficialInfo(entryFor());
 			syncSpaceControls();
 			updateMatchedDownload();
 			common.main.badges(root, status, true);
-		};
-		const setChannelLabel = (channel, bytes) => {
-			const size = Number(bytes) || 0;
-			q('#dlChannel').querySelector('option[value="' + channel + '"]').textContent = channelLabel(channel) + (size > 0 ? ' (' + formatBytes(size) + ')' : '');
-		};
-		const setOfficialLabelFromSources = (data) => {
-			const list = data && data.sources || [];
-			const official = list.find((item) => item.name === 'official');
-			if (official) setChannelLabel('official', official.info && official.info.download_bytes);
-		};
-		const fileSizeCache = {};
-		const updateCustomSize = () => {
-			const source = selectedMirror();
-			if (!source || selectedChannel() === 'official') return;
-			const version = q('#dlVer').value;
-			if (!version) {
-				customSizeKey = '';
-				setChannelLabel('custom', 0);
-				return;
-			}
-			const key = source + '|' + version;
-			if (key === customSizeKey) return;
-			customSizeKey = key;
-			setChannelLabel('custom', 0);
-			resolveSourceFile('tailscale', source, version, 'auto', 'auto').then((r) => {
-				if (customSizeKey !== key || !root.isConnected) return;
-				if (!r || !r.ok || !r.file) return;
-				const fileKey = source + '|' + r.file;
-				if (fileSizeCache[fileKey]) {
-					setChannelLabel('custom', fileSizeCache[fileKey]);
-					return;
-				}
-				return withTimeout(() => common.api.getFileSize(source, r.file), SOURCE_TIMEOUT).then((size) => {
-					if (size && size.ok && size.bytes > 0) fileSizeCache[fileKey] = size.bytes;
-					if (customSizeKey === key && root.isConnected) setChannelLabel('custom', fileSizeCache[fileKey]);
-				});
-			}).catch(() => {
-				if (customSizeKey === key) customSizeKey = '';
-			});
 		};
 		const updateMatchedDownload = () => {
 			const id = ++matchedLinkRequestId;
 			const link = q('#matchedDownload'), state = q('#matchedDownloadState');
 			link.style.display = 'none';
 			state.textContent = _('Matching device download link is being resolved');
-			if (selectedChannel() === 'official') {
-				state.textContent = _('A direct archive link is not available for the official channel');
-				return;
-			}
 			const source = selectedMirror(), version = q('#dlVer').value;
 			if (!source || !version) {
 				state.textContent = _('No matching cached download is available');
@@ -522,25 +464,12 @@ return view.extend({
 				if (id === matchedLinkRequestId) state.textContent = _('No matching cached download is available');
 			});
 		};
-		const updateOfficialInfo = (ent) => {
-			const info = ent.info || {};
-			q('#officialArch').textContent = info.arch || '—';
-			q('#officialDownloadSize').textContent = formatBytes(info.download_bytes);
-			q('#officialInstalledSize').textContent = formatBytes(info.installed_bytes);
-			q('#officialFreeBin').textContent = formatBytes(info.free_bin_bytes);
-			q('#officialFreeTmp').textContent = formatBytes(spaceData && spaceData.temporary && spaceData.temporary.free_bytes);
-			q('#officialFreeCache').textContent = formatBytes(info.free_cache_bytes);
-			q('#officialSpaceHint').classList.remove('warn');
-		};
 		const updateLatest = (message) => {
 			const ent = entryFor(), tags = ent.tags || [];
 			if (!ent.name || tags.length === 0) {
 				q('#newVer').textContent = '—';
 				q('#newSub').textContent = message || (ent.name ? _('No versions available') : _('No sources available'));
 				q('#dlVer').innerHTML = optionMarkup(_('No versions available'));
-				customSizeKey = '';
-				setChannelLabel('custom', 0);
-				if (selectedChannel() === 'official') updateOfficialInfo({});
 				updateMatchedDownload();
 				return;
 			}
@@ -552,8 +481,6 @@ return view.extend({
 			const updatePill = ver && latest ? (updateAvailable ? ' · ' + _('Update available') : ' · ' + _('Latest already')) : '';
 			const layoutNote = check.channel_mismatch === true ? ' · ' + _('Binary layout will switch to the selected channel') : '';
 			q('#newSub').textContent = sourceLabel(ent.name) + updatePill + layoutNote;
-			if (ent.name === 'official') setChannelLabel('official', ent.info && ent.info.download_bytes);
-			if (selectedChannel() === 'official') updateOfficialInfo(ent);
 			paintVersions();
 			updateMatchedDownload();
 		};
@@ -561,14 +488,12 @@ return view.extend({
 			return loadVersionFiles('tailscale', source, version).then((files) => {
 				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
 					updateMatchedDownload();
-					updateCustomSize();
 				}
 				return files;
 			}).catch(() => {
 				if (root.isConnected && q('#dlSrc').value === source && q('#dlVer').value === version) {
 					q('#matchedDownload').style.display = 'none';
 					q('#matchedDownloadState').textContent = _('No matching cached download is available');
-					updateCustomSize();
 				}
 				return [];
 			});
@@ -578,15 +503,12 @@ return view.extend({
 			const versionSelect = q('#dlVer'), previous = versionSelect.value;
 			if (tags.length === 0) {
 				versionSelect.innerHTML = optionMarkup(_('No versions available'));
-				customSizeKey = '';
-				setChannelLabel('custom', 0);
 				return;
 			}
 			versionSelect.innerHTML = tags.map((tag, i) => '<option value="' + common.main.esc(tag) + '">' + common.main.esc(tag) + (i === 0 ? ' (' + _('Latest') + ')' : '') + '</option>').join('');
 			const wanted = tags.includes(previous) ? previous : Up.version && Up.version !== 'latest' && tags.includes(Up.version) ? Up.version : tags[0] || '';
 			versionSelect.value = wanted;
 			loadSelectedVersionFiles(ent.name, wanted);
-			updateCustomSize();
 		};
 		const paintLuci = (message) => {
 			const list = (luciSrc && luciSrc.sources) || [];
@@ -619,10 +541,8 @@ return view.extend({
 				if (!result || !result.ok || !Array.isArray(result.files)) throw new Error(result && result.error || 'files');
 				entry.files = entry.files || {};
 				entry.files[version] = result.files;
-				if (proj === 'tailscale' && q('#dlSrc').value === source && q('#dlVer').value === version) {
+				if (proj === 'tailscale' && q('#dlSrc').value === source && q('#dlVer').value === version)
 					updateMatchedDownload();
-					updateCustomSize();
-				}
 				if (proj === 'luci-app-tailscale') paintLuci();
 				return result.files;
 			});
@@ -640,21 +560,6 @@ return view.extend({
 			});
 			resolvedFileRequests[key] = request;
 			request.then(() => { if (resolvedFileRequests[key] === request) delete resolvedFileRequests[key]; }, () => { if (resolvedFileRequests[key] === request) delete resolvedFileRequests[key]; });
-			return request;
-		};
-		const requestOfficialSource = (force) => {
-			if (!force && coreSourceCache.official && sourceCacheFresh('tailscale', 'official')) return Promise.resolve(coreSourceCache.official);
-			if (!force && officialOptionRequest) return officialOptionRequest;
-			const request = withTimeout(() => common.api.getSources('tailscale', 'official'), 35000).then((o) => {
-				o = o || { sources: [] };
-				if (o.sources && o.sources.length > 0) writeSourceCache('tailscale', 'official', o);
-				setOfficialLabelFromSources(o);
-				return o;
-			});
-			if (!force) {
-				officialOptionRequest = request;
-				request.then(() => { if (officialOptionRequest === request) officialOptionRequest = null; }, () => { if (officialOptionRequest === request) officialOptionRequest = null; });
-			}
 			return request;
 		};
 		const hasSourceTags = (data, source) => {
@@ -706,24 +611,10 @@ return view.extend({
 		const loadCoreSource = (source, force) => {
 			if (!source) return Promise.resolve();
 			const requestId = ++coreRequestId;
-			customSizeKey = '';
 			coreSrc = { sources: [] };
 			q('#newVer').textContent = '…';
 			q('#newSub').textContent = _('Loading versions');
 			q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
-			if (source !== 'official') setChannelLabel('custom', 0);
-			if (source === 'official') {
-				return requestOfficialSource(force).then((o) => {
-					if (requestId !== coreRequestId || !root.isConnected) return;
-					setOfficialLabelFromSources(o);
-					coreSrc = o || { sources: [] };
-					updateLatest();
-				}).catch((e) => {
-					if (requestId !== coreRequestId || !root.isConnected) return;
-					coreSrc = { sources: [] };
-					updateLatest(e && e.message === 'timeout' ? _('Request timed out') : _('Failed to load sources'));
-				});
-			}
 			return loadMirrorSource('tailscale', source, force,
 				() => requestId === coreRequestId && root.isConnected,
 				(mirror) => { q('#newSub').textContent = _('Loading versions') + ' · ' + sourceLabel(mirror); },
@@ -769,7 +660,6 @@ return view.extend({
 		};
 		const fillSources = (force) => {
 			const source = selectedSource();
-			updateCustomSize();
 			return Promise.all([loadCoreSource(source, force), loadLuciSource(selectedMirror(), force)]);
 		};
 		const refreshSource = (proj) => {
@@ -780,12 +670,10 @@ return view.extend({
 			resolvedFileRequests = {};
 			if (proj === 'tailscale') {
 				removeSourceCache('tailscale', source);
-				customSizeKey = '';
 				coreSrc = { sources: [] };
 				q('#newVer').textContent = '…';
 				q('#newSub').textContent = _('Loading versions');
 				q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
-				if (source !== 'official') setChannelLabel('custom', 0);
 				updateMatchedDownload();
 			}
 			else {
@@ -794,9 +682,7 @@ return view.extend({
 				q('#luciTag').textContent = _('Loading versions');
 				q('#luciFile').textContent = _('Loading files');
 			}
-			const timeout = source === 'official' ? 35000 : SOURCE_TIMEOUT;
-			const refreshTarget = source === 'official' ? source : 'auto';
-			return withTimeout(() => common.api.refreshSources(refreshTarget, proj), timeout).then((r) => {
+			return withTimeout(() => common.api.refreshSources('auto', proj), SOURCE_TIMEOUT).then((r) => {
 				if (!r || !r.ok) throw new Error('refresh');
 				if (source !== (proj === 'tailscale' ? selectedSource() : selectedMirror())) return;
 				return proj === 'tailscale' ? loadCoreSource(source, true) : loadLuciSource(source, true);
@@ -813,7 +699,6 @@ return view.extend({
 		};
 		const mainValues = () => ({ bin_dir: q('#dlDir').value.trim() });
 		const updateValues = () => ({
-			channel: selectedChannel(),
 			source_order: mirrorOrder(selectedMirror()).join(' '),
 			arch: 'auto',
 			file: 'auto',
@@ -844,7 +729,7 @@ return view.extend({
 			return map[t.step] || t.step || '';
 		};
 		const taskError = (code) => {
-			const map = { busy: _('Busy, try later'), no_match: _('No matching files'), no_url: _('Download URL not found'), no_hash: _('Checksum unavailable'), fetch_fail: _('Download failed'), hash_mismatch: _('Checksum mismatch'), extract_fail: _('Extraction failed'), tryrun_fail: _('Binary check failed'), install_fail: _('Install failed'), pkg_fail: _('Package installation failed'), restart_warn: _('Restart warning'), official_update_fail: _('Official update failed'), channel_switch_fail: _('Channel switch failed'), version_ahead: _('Installed version is newer than selected channel; automatic downgrade was refused'), unsupported_version: _('Official channel only supports the latest stable version'), core_missing: _('Tailscale CLI is missing'), backup_fail: _('Could not back up binaries'), rolled_back: _('Update failed; previous state restored'), rollback_fail: _('Update failed and rollback failed; backup files were kept'), update_fail_no_rollback: _('Update failed; no rollback backup was available'), version_check_fail: _('Installed binaries did not pass the version check'), space_insufficient: _('Insufficient free space for this update'), invalid_upload: _('Choose a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary'), tmpfs_unavailable: _('RAM temporary storage is unavailable'), memory_low: _('Not enough RAM space for this upload'), upload_too_large: _('File exceeds the 32 MiB upload limit'), bad_chunk: _('Upload chunk failed'), upload_incomplete: _('Upload is incomplete'), service_stop_fail: _('Could not stop Tailscale before replacing the binary'), restart_fail: _('Tailscale failed to restart'), cancelled: _('Cancelled') };
+			const map = { busy: _('Busy, try later'), no_match: _('No matching files'), no_url: _('Download URL not found'), no_hash: _('Checksum unavailable'), fetch_fail: _('Download failed'), hash_mismatch: _('Checksum mismatch'), extract_fail: _('Extraction failed'), tryrun_fail: _('Binary check failed'), install_fail: _('Install failed'), pkg_fail: _('Package installation failed'), restart_warn: _('Restart warning'), core_missing: _('Tailscale CLI is missing'), backup_fail: _('Could not back up binaries'), rolled_back: _('Update failed; previous state restored'), rollback_fail: _('Update failed and rollback failed; backup files were kept'), update_fail_no_rollback: _('Update failed; no rollback backup was available'), version_check_fail: _('Installed binaries did not pass the version check'), space_insufficient: _('Insufficient free space for this update'), invalid_upload: _('Choose a Tailscale .tar.gz / .tgz archive or the extracted tailscaled binary'), tmpfs_unavailable: _('RAM temporary storage is unavailable'), memory_low: _('Not enough RAM space for this upload'), upload_too_large: _('File exceeds the 32 MiB upload limit'), bad_chunk: _('Upload chunk failed'), upload_incomplete: _('Upload is incomplete'), service_stop_fail: _('Could not stop Tailscale before replacing the binary'), restart_fail: _('Tailscale failed to restart'), cancelled: _('Cancelled') };
 			return map[code] || code || _('Unknown error');
 		};
 		const updateInstalledVersion = (t) => {
@@ -1204,19 +1089,10 @@ return view.extend({
 				common.api.cancelTask(activeTask.id).catch(() => {});
 			});
 			const syncChannelView = () => {
-				const official = selectedChannel() === 'official';
-				q('#customFields').style.display = official ? 'none' : '';
-				q('#officialInfo').style.display = official ? '' : 'none';
 				syncSpaceControls();
 				updateMatchedDownload();
-				updateCustomSize();
 			};
 			syncChannelView();
-			q('#dlChannel').addEventListener('change', () => {
-				syncChannelView();
-				loadCoreSource(selectedSource());
-				loadLuciSource(selectedMirror());
-			});
 			q('#rollbackSw').addEventListener('change', syncSpaceControls);
 			q('#serviceWaitSeconds').addEventListener('change', () => { q('#serviceWaitSeconds').value = serviceWaitSeconds(); syncSpaceControls(); });
 			q('#dlSrc').addEventListener('change', () => {
@@ -1227,7 +1103,6 @@ return view.extend({
 			q('#dlVer').addEventListener('change', () => {
 				loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value);
 				updateMatchedDownload();
-				updateCustomSize();
 			});
 			q('#checkBtn').addEventListener('click', () => refreshSource('tailscale'));
 			q('#luciCheck').addEventListener('click', () => refreshSource('luci-app-tailscale'));
@@ -1239,7 +1114,7 @@ return view.extend({
 					q('#dlStep').textContent = _('No files available');
 					return;
 				}
-				if (selectedChannel() === 'custom' && Array.isArray(files) && files.length === 0) {
+				if (Array.isArray(files) && files.length === 0) {
 					q('#dlStep').textContent = _('No matching files');
 					return;
 				}
@@ -1264,10 +1139,6 @@ return view.extend({
 				syncChannelView();
 				if (q('#dlSrc').value !== previousSource)
 					loadSelectedVersionFiles(q('#dlSrc').value, q('#dlVer').value);
-				if (selectedChannel() === 'official')
-					updateOfficialInfo(entryFor());
-				else
-					updateCustomSize();
 			};
 			fillSources();
 			setTimeout(() => common.api.getStatus().then(applyStatus).catch(() => {}), 1000);

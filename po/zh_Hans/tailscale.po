@@ -1013,44 +1013,14 @@ msgstr "Zone 名称"
 msgid "Binary layout will switch to the selected channel"
 msgstr "二进制布局将切换为所选渠道"
 
-msgid "Channel switch failed"
-msgstr "更新渠道切换失败"
-
-msgid "Current binary footprint"
-msgstr "当前二进制文件占用"
-
-msgid "Download archive"
-msgstr "下载压缩包"
-
-msgid "Free space in download cache"
-msgstr "下载缓存目录可用空间"
-
 msgid "Free space in install filesystem"
 msgstr "安装目录所在文件系统可用空间"
 
 msgid "Free space in temporary filesystem"
 msgstr "临时目录所在文件系统可用空间"
 
-msgid "Installed version is newer than selected channel; automatic downgrade was refused"
-msgstr "当前已安装版本高于所选渠道版本，已拒绝自动降级"
-
 msgid "Mirror source"
 msgstr "镜像源"
-
-msgid "Official architecture"
-msgstr "官方包架构"
-
-msgid "Official channel only supports the latest stable version"
-msgstr "官方渠道仅支持最新稳定版"
-
-msgid "Official static Linux update"
-msgstr "官方 Linux 静态包更新"
-
-msgid "Official Tailscale"
-msgstr "Tailscale 官方版"
-
-msgid "Official update failed"
-msgstr "官方更新失败"
 
 msgid "Tailscale CLI is missing"
 msgstr "Tailscale 命令行程序缺失"
@@ -1109,9 +1079,6 @@ msgstr "更新完成，但没有可用回滚备份"
 msgid "Available space is checked when the update starts."
 msgstr "更新开始时检查可用空间。"
 
-msgid "Space is checked dynamically from the package, installed binaries, and available backup locations when the update runs."
-msgstr "更新时根据实际安装包、已安装二进制文件和可用备份位置动态检查空间。"
-
 msgid "Required space is checked dynamically using the actual download and binary sizes."
 msgstr "更新时按实际下载文件和二进制大小动态检查所需空间。"
 
@@ -1147,9 +1114,6 @@ msgstr "GitHub 产物页"
 
 msgid "Matching device download link is being resolved"
 msgstr "正在解析适配当前设备的下载链接"
-
-msgid "A direct archive link is not available for the official channel"
-msgstr "官方渠道不提供直接归档下载链接"
 
 msgid "No matching cached download is available"
 msgstr "缓存中没有匹配此设备的下载文件"

@@ -50,7 +50,6 @@ config network 'network'
 	option reload_network_on_stop '1'
 
 config update 'update'
-	option channel 'custom'
 	option source_order 'github'
 	option arch 'auto'
 	option version 'latest'

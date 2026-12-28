@@ -219,58 +219,6 @@ ts_cached_fetch() {
 	return 1
 }
 
-ts_update_channel() {
-	local channel
-	channel="$(ts_uci_get update channel 'custom')"
-	case "$channel" in
-		custom|official) printf '%s' "$channel" ;;
-		*) printf 'custom' ;;
-	esac
-}
-
-ts_official_arch() {
-	case "$(uname -m 2>/dev/null)" in
-		x86_64|amd64) printf 'amd64' ;;
-		i?86|x86) printf '386' ;;
-		aarch64|arm64) printf 'arm64' ;;
-		arm*|armv*) printf 'arm' ;;
-		mips64el|mips64le) printf 'mips64le' ;;
-		mips64) printf 'mips64' ;;
-		mipsel*|mipsle) printf 'mipsle' ;;
-		mips*) printf 'mips' ;;
-		riscv64) printf 'riscv64' ;;
-		geode) printf 'geode' ;;
-		*) return 1 ;;
-	esac
-}
-
-ts_official_manifest() {
-	local dir ttl cache
-	dir="$(ts_tmpdir)"
-	ttl="$(ts_uci_get update cache_ttl "$TS_DEF_TTL")"
-	cache="$dir/rel-official-tailscale.json"
-	ts_cached_fetch "$cache" 'https://pkgs.tailscale.com/stable/?mode=json&os=linux' "$(ts_uci_get update timeout "$TS_DEF_TIMEOUT")" "$ttl"
-}
-
-ts_official_latest() {
-	local manifest latest
-	manifest="$(ts_official_manifest)" || return 1
-	latest="$(grep -o '"TarballsVersion"[[:space:]]*:[[:space:]]*"[^"]*"' "$manifest" | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')"
-	case "$latest" in
-		[0-9]*.[0-9]*.[0-9]*) printf '%s' "$latest" ;;
-		*) return 1 ;;
-	esac
-}
-
-ts_official_file() {
-	local version="$1" arch="$2" manifest tarballs
-	manifest="$(ts_official_manifest)" || return 1
-	if [ -z "$version" ] || [ -z "$arch" ]; then return 1; fi
-	tarballs="$(sed -n '/"Tarballs"[[:space:]]*:/,/^[[:space:]]*}/p' "$manifest")"
-	printf '%s\n' "$tarballs" | grep -q '"'"$arch"'"[[:space:]]*:' || return 1
-	printf 'tailscale_%s_%s.tgz' "$version" "$arch"
-}
-
 ts_path_bytes() {
 	local path="$1" real size
 	real="$(readlink -f "$path" 2>/dev/null)"
@@ -324,30 +272,6 @@ ts_cache_dir() {
 	printf '%s' "$cache"
 }
 
-ts_official_download_bytes() {
-	ts_remote_bytes "$1"
-}
-
-ts_official_info() {
-	local version="$1" arch="$2" file="$3" bin url cli_real daemon_real cli_bytes daemon_bytes installed_bytes cache_parent free_bin free_cache download_bytes
-	bin="$(ts_uci_get main bin_dir "$TS_DEF_BIN")"
-	url="https://pkgs.tailscale.com/stable/$file"
-	cli_real="$(readlink -f "$bin/tailscale" 2>/dev/null)"
-	daemon_real="$(readlink -f "$bin/tailscaled" 2>/dev/null)"
-	cli_bytes="$(ts_path_bytes "$bin/tailscale")"
-	daemon_bytes="$(ts_path_bytes "$bin/tailscaled")"
-	if [ -n "$cli_real" ] && [ "$cli_real" = "$daemon_real" ]; then
-		installed_bytes="$daemon_bytes"
-	else
-		installed_bytes=$((cli_bytes + daemon_bytes))
-	fi
-	cache_parent="$(ts_cache_dir)"
-	free_bin="$(ts_free_bytes "$bin")"
-	free_cache="$(ts_free_bytes "$cache_parent")"
-	download_bytes="$(ts_official_download_bytes "$url")"
-	printf '{"version":"%s","arch":"%s","file":"%s","url":"%s","download_bytes":%s,"installed_bytes":%s,"free_bin_bytes":%s,"free_cache_bytes":%s}' "$version" "$arch" "$file" "$url" "$download_bytes" "$installed_bytes" "$free_bin" "$free_cache"
-}
-
 ts_custom_layout() {
 	local bin target
 	bin="$(ts_uci_get main bin_dir "$TS_DEF_BIN")"
@@ -357,15 +281,6 @@ ts_custom_layout() {
 		tailscaled|"$bin/tailscaled") return 0 ;;
 		*) return 1 ;;
 	esac
-}
-
-ts_official_list() {
-	local version="${1:-}" arch file info
-	[ -n "$version" ] || version="$(ts_official_latest)" || return 1
-	arch="$(ts_official_arch)" || return 1
-	file="$(ts_official_file "$version" "$arch")" || return 1
-	info="$(ts_official_info "$version" "$arch" "$file")"
-	printf '{"source":"official","tags":["%s"],"files":{"%s":["%s"]},"info":%s}' "$version" "$version" "$file" "$info"
 }
 
 ts_index() {
@@ -527,7 +442,7 @@ ts_api_url() {
 ts_sources() {
 	if [ -n "$1" ] && [ "$1" != "auto" ]; then
 		case "$1" in
-			github|official) printf '%s' "$1"; return 0 ;;
+			github) printf '%s' "$1"; return 0 ;;
 		esac
 		return 1
 	fi
@@ -1341,174 +1256,6 @@ core_install() {
 	return 0
 }
 
-official_install() {
-	local id="$1" version="$2" dir bin init latest installed comparison force rc line restart_failed had_daemon had_cli cli_link was_running rollback backup_dir warning old_version arch file info download_bytes installed_bytes install_bytes install_need cache_need free_bin free_cache backup_bytes cache expected_version socket
-	dir="$(ts_tmpdir)"
-	bin="$(ts_uci_get main bin_dir "$TS_DEF_BIN")"
-	init="${TS_SELF_INIT:-/etc/init.d/tailscale}"
-	latest="$(ts_official_latest)" || {
-		ts_task_begin "$id"
-		ts_task_done "$id" fetch_fail
-		return 1
-	}
-	if [ "$version" != "latest" ] && [ "$version" != "$latest" ]; then
-		ts_task_begin "$id"
-		ts_task_done "$id" unsupported_version
-		return 1
-	fi
-	installed="$(core_installed_version)" || installed=""
-	comparison="$(ts_ver_cmp "$installed" "$latest")"
-	force=0
-	if ts_custom_layout && [ "$installed" = "$latest" ]; then force=1; fi
-	if ts_custom_layout && [ "$comparison" = "1" ]; then
-		ts_task_begin "$id"
-		ts_task_done "$id" version_ahead
-		return 1
-	fi
-	if ! ts_lock "$dir/download"; then
-		ts_task_begin "$id"
-		ts_task_done "$id" busy
-		return 1
-	fi
-	ts_task_begin "$id"
-	if [ ! -x "$bin/tailscale" ]; then
-		core_finish "$id" core_missing
-		return 1
-	fi
-	arch="$(ts_official_arch)" || {
-		core_finish "$id" unsupported_version
-		return 1
-	}
-	file="$(ts_official_file "$latest" "$arch")" || {
-		core_finish "$id" fetch_fail
-		return 1
-	}
-	info="$(ts_official_info "$latest" "$arch" "$file")"
-	download_bytes="$(printf '%s' "$info" | sed -n 's/.*"download_bytes":\([0-9][0-9]*\).*/\1/p')"
-	installed_bytes="$(printf '%s' "$info" | sed -n 's/.*"installed_bytes":\([0-9][0-9]*\).*/\1/p')"
-	case "$download_bytes" in ''|*[!0-9]*) download_bytes=0 ;; esac
-	case "$installed_bytes" in ''|*[!0-9]*) installed_bytes=0 ;; esac
-	backup_bytes="$(core_backup_bytes "$bin")"
-	install_bytes="$installed_bytes"
-	[ "$install_bytes" -ge "$backup_bytes" ] || install_bytes="$backup_bytes"
-	[ "$install_bytes" -gt 0 ] || install_bytes=1048576
-	install_need=$((install_bytes + 1048576))
-	cache_need="$download_bytes"
-	[ "$cache_need" -gt 0 ] || cache_need="$install_bytes"
-	cache_need=$((cache_need + 1048576))
-	expected_version="$latest"
-	cache="$(ts_cache_dir)"
-	free_bin="$(ts_free_bytes "$bin")"
-	free_cache="$(ts_free_bytes "$cache")"
-	if [ "$free_bin" -lt "$install_need" ] || [ "$free_cache" -lt "$cache_need" ]; then
-		core_finish "$id" space_insufficient
-		return 1
-	fi
-	had_daemon=0
-	[ -f "$bin/tailscaled" ] && had_daemon=1
-	had_cli=0
-	{ [ -e "$bin/tailscale" ] || [ -L "$bin/tailscale" ]; } && had_cli=1
-	cli_link=''
-	if [ -L "$bin/tailscale" ]; then cli_link="$(readlink "$bin/tailscale" 2>/dev/null)"; fi
-	old_version="$installed"
-	was_running=0
-	ts_running && was_running=1
-	rollback="$(ts_uci_get update auto_rollback '1')"
-	backup_dir=''
-	warning=''
-	if [ "$rollback" = "1" ]; then
-		backup_dir="$(core_backup_destination "$id" "$bin" "$dir" "$install_need")" || backup_dir=''
-		if [ -n "$backup_dir" ]; then
-			if core_backup_files "$bin" "$backup_dir"; then
-				free_bin="$(ts_free_bytes "$bin")"
-				free_cache="$(ts_free_bytes "$cache")"
-				if [ "$free_bin" -lt "$install_need" ] || [ "$free_cache" -lt "$cache_need" ]; then
-					core_remove_backups "$backup_dir"
-					backup_dir=''
-				fi
-			else
-				backup_dir=''
-			fi
-		fi
-		if [ -z "$backup_dir" ] && [ "$backup_bytes" -gt 0 ]; then
-			free_bin="$(ts_free_bytes "$bin")"
-			free_cache="$(ts_free_bytes "$cache")"
-			free_tmp="$(ts_free_bytes "$dir")"
-			if [ "$free_bin" -ge "$install_need" ] && [ "$free_cache" -ge "$cache_need" ] && [ "$free_tmp" -ge "$((backup_bytes + 1048576))" ]; then
-				backup_dir="$dir/rollback-$id"
-				if ! core_backup_files "$bin" "$backup_dir"; then backup_dir=''; fi
-			fi
-		fi
-		if [ -n "$backup_dir" ]; then
-			free_bin="$(ts_free_bytes "$bin")"
-			free_cache="$(ts_free_bytes "$cache")"
-			if [ "$free_bin" -lt "$install_need" ] || [ "$free_cache" -lt "$cache_need" ]; then
-				core_remove_backups "$backup_dir"
-				backup_dir=''
-			fi
-		fi
-		if [ -n "$backup_dir" ]; then
-			ts_task_log "$id" backup_created "$backup_dir"
-		else
-			warning='backup_unavailable'
-			ts_task_log "$id" backup_skipped 'space or filesystem constraints prevented a backup'
-		fi
-	fi
-	free_bin="$(ts_free_bytes "$bin")"
-	free_cache="$(ts_free_bytes "$cache")"
-	if [ "$free_bin" -lt "$install_need" ] || [ "$free_cache" -lt "$cache_need" ]; then
-		core_remove_backups "$backup_dir"
-		core_finish "$id" space_insufficient
-		return 1
-	fi
-	ts_task_step "$id" resolve 10 "$latest"
-	ts_task_step "$id" download 25 "official $latest"
-	if [ "$force" = "1" ]; then
-		TS_UPDATE_SKIP_VERSION_CHECK=1 "$bin/tailscale" update --yes >"$dir/task-$id.native.log" 2>&1
-		rc=$?
-	else
-		"$bin/tailscale" update --yes >"$dir/task-$id.native.log" 2>&1
-		rc=$?
-	fi
-	restart_failed=0
-	if grep -Eiq 'failed to restart tailscaled|failed to restart' "$dir/task-$id.native.log" 2>/dev/null; then restart_failed=1; fi
-	while IFS= read -r line || [ -n "$line" ]; do
-		ts_task_log "$id" official "$line"
-	done <"$dir/task-$id.native.log"
-	rm -f "$dir/task-$id.native.log"
-	if [ "$rc" != "0" ]; then
-		core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" official_update_fail "$old_version"
-		return 1
-	fi
-	if [ "$restart_failed" = "1" ]; then
-		core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" restart_fail "$old_version"
-		return 1
-	fi
-	if ! chmod 755 "$bin/tailscale" "$bin/tailscaled"; then
-		core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" install_fail "$old_version"
-		return 1
-	fi
-	if ts_custom_layout || [ ! -x "$bin/tailscale" ] || [ ! -x "$bin/tailscaled" ]; then
-		core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" channel_switch_fail "$old_version"
-		return 1
-	fi
-	if ! core_binary_version_ok "$bin" "$latest"; then
-		core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" version_check_fail "$old_version"
-		return 1
-	fi
-	if [ "$was_running" = "1" ]; then
-		socket="$(ts_uci_get main socket "$TS_DEF_SOCKET")"
-		if ! ts_wait_service "$id" "$bin" "$latest" "$socket"; then
-			core_update_failure "$id" "$bin" "$init" "$backup_dir" "$had_daemon" "$had_cli" "$cli_link" "$was_running" restart_fail "$old_version"
-			return 1
-		fi
-	fi
-	ts_task_step "$id" install 95 "$latest"
-	core_remove_backups "$backup_dir"
-	core_finish "$id" "" "$warning"
-	return 0
-}
-
 core_ensure() {
 	local dir bin version file arch rc
 	dir="$(ts_tmpdir)"
@@ -1562,34 +1309,19 @@ core_latest() {
 }
 
 core_check() {
-	local source="$1" latest="${2:-}" installed desired comparison outdated mismatch
-	if [ "$source" = "official" ] || { [ "$source" = "auto" ] && [ "$(ts_update_channel)" = "official" ]; }; then
-		desired=official
-		if [ -z "$latest" ]; then
-			latest="$(ts_official_latest)" || {
-				printf '{"ok":false,"error":"fetch_fail"}'
-				return 1
-			}
-		fi
-	else
-		desired=custom
-		if [ -z "$latest" ]; then
-			latest="$(ts_latest_for "$TS_PKG" "$source")" || {
-				printf '{"ok":false,"error":"fetch_fail"}'
-				return 1
-			}
-		fi
+	local source="$1" latest="${2:-}" installed comparison outdated mismatch
+	if [ -z "$latest" ]; then
+		latest="$(ts_latest_for "$TS_PKG" "$source")" || {
+			printf '{"ok":false,"error":"fetch_fail"}'
+			return 1
+		}
 	fi
 	installed="$(core_installed_version)" || installed=""
 	comparison="$(ts_ver_cmp "$installed" "$latest")"
 	outdated=false
 	[ "$comparison" = "-1" ] && outdated=true
 	mismatch=false
-	if [ "$desired" = official ] && ts_custom_layout; then
-		mismatch=true
-	elif [ "$desired" = custom ] && ! ts_custom_layout; then
-		mismatch=true
-	fi
+	! ts_custom_layout && mismatch=true
 	if [ "$mismatch" = true ] && [ "$comparison" != "1" ]; then
 		outdated=true
 	fi
@@ -1792,11 +1524,7 @@ update_one() {
 		iv="$latest"
 	fi
 	if [ "$mode" = "core" ]; then
-		if [ "$(ts_update_channel)" = "official" ]; then
-			official_install "$id" "$iv"
-		else
-			core_install "$id" "$iv" "$want" auto
-		fi
+		core_install "$id" "$iv" "$want" auto
 	else
 		luci_install "$id" "$iv" "$want" auto
 	fi
@@ -1823,12 +1551,7 @@ update_auto() {
 }
 
 update_c2n() {
-	local channel out installed latest outdated mismatch
-	channel="$(ts_update_channel)"
-	if [ "$channel" = "official" ]; then
-		official_install c2n-official latest
-		return $?
-	fi
+	local out installed latest outdated mismatch
 	out="$(core_check auto)" || {
 		printf '%s\n' 'custom update check failed' >&2
 		return 1
@@ -1863,29 +1586,12 @@ update_project_check() {
 }
 
 update_list() {
-	local proj="$1" source="$2" mode="${3:-full}" package blob versions version files first comma check installed result latest
+	local proj="$1" source="$2" mode="${3:-full}" package blob versions version files first comma check installed latest
 	case "$proj" in
 		tailscale) package="$TS_PKG" ;;
 		luci-app-tailscale) package="$TS_PKG_LUCI" ;;
 		*) return 2 ;;
 	esac
-	if [ "$proj" = tailscale ] && [ "$source" = official ]; then
-		if [ "$mode" = tags ]; then
-			version="$(ts_official_latest)" || return 1
-			printf '{"source":"official","tags":["%s"]}' "$version"
-			return 0
-		fi
-		if [ "$mode" = rpc ]; then
-			latest="$(ts_official_latest)" || return 1
-			result="$(ts_official_list "$latest")" || return 1
-			check="$(core_check official "$latest" 2>/dev/null)"
-			[ -n "$check" ] || check='null'
-			printf '%s,"check":%s}' "${result%?}" "$check"
-			return 0
-		fi
-		ts_official_list
-		return $?
-	fi
 	case "$source" in
 		github) ;;
 		*) return 2 ;;
@@ -1970,20 +1676,9 @@ update_version_files() {
 }
 
 update_resolve() {
-	local proj="$1" blob="$2" version="$3" file="$4" arch="$5" wanted
+	local proj="$1" blob="$2" version="$3" file="$4" arch="$5"
 	case "$proj" in
-		tailscale)
-			case "$blob" in
-				*/rel-official-tailscale.json)
-					[ "$version" = latest ] && version="$(ts_official_latest)"
-					[ -z "$version" ] && return 1
-					[ "$arch" = auto ] && arch="$(ts_official_arch)"
-					wanted="$(ts_official_file "$version" "$arch")" || return 1
-					if [ "$file" = auto ] || [ "$file" = "$wanted" ]; then printf '%s' "$wanted"; else return 1; fi
-					;;
-				*) TS_ARCH="$arch" core_resolve "$blob" "$version" "$file" ;;
-			esac
-			;;
+		tailscale) TS_ARCH="$arch" core_resolve "$blob" "$version" "$file" ;;
 		luci-app-tailscale) luci_resolve "$blob" "$version" "$file" ;;
 		*) return 2 ;;
 	esac
@@ -2000,13 +1695,7 @@ update_installed() {
 update_download() {
 	local proj="$1" id="$2" version="$3" file="$4" source="$5" arch="$6"
 	case "$proj" in
-		tailscale)
-			if [ "$source" = official ]; then
-				official_install "$id" "$version"
-			else
-				TS_ARCH="$arch" core_install "$id" "$version" "$file" "$source"
-			fi
-			;;
+		tailscale) TS_ARCH="$arch" core_install "$id" "$version" "$file" "$source" ;;
 		luci-app-tailscale) luci_install "$id" "$version" "$file" "$source" ;;
 		*) return 2 ;;
 	esac
