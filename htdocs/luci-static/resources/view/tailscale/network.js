@@ -42,7 +42,7 @@ return view.extend({
 		const val = (v) => common.main.esc(v == null ? '' : v);
 		const fa = st.fw_apply || null;
 		const body =
-			'<div class="grid">' +
+			'<div class="grid settings-page">' +
 			'<div class="card glass"><h3>' + common.icons.icon('link') + ' ' + _('Network interface') + '</h3>' +
 			'<div class="tbl-scroll"><table class="tbl"><tr><th>' + _('Interface') + '</th><td>' + val(N.iface_name || 'tailscale') + '</td><th>' + _('Protocol') + '</th><td>' + _('Unmanaged') + '</td></tr>' +
 			'<tr><th>' + _('Device') + '</th><td>' + val(M.tun || 'tailscale0') + '</td><th>' + _('Status') + '</th><td id="ifaceSt">' +

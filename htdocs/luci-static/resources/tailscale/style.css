@@ -70,8 +70,8 @@
 #app .core-env-bin-line .env-bin-path{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 #app .core-env-bin-line .env-delete-btn{margin-left:0;vertical-align:0}
 #app .core-update-section{padding-top:12px;border-top:1px dashed var(--edge)}
-#app .update-source-row{margin-bottom:0}
-#app .core-space-note{margin:-4px 0 10px}
+#app .update-source-row{margin-bottom:10px}
+#app .core-space-note{margin:0 0 10px}
 #app .core-update-section .rollback-row{margin-top:0}
 #app .core-update-section .update-action{margin-bottom:0}
 #app .cron-block .field{margin-bottom:6px}
@@ -245,5 +245,20 @@ body[data-page^="admin-services-tailscale"] #tabmenu > ul.tabs{
     margin-left:max(12px,env(safe-area-inset-left));
     margin-right:max(12px,env(safe-area-inset-right));
   }
+}
+
+/* Compact form controls in Network settings and matching online update fields */
+#app .settings-page .field input,
+#app .settings-page .field select{max-width:calc((100% - 14px) * .3)}
+#app .settings-page .frow .field input,
+#app .settings-page .frow .field select{max-width:60%}
+#app .settings-page .route-custom-row{grid-template-columns:minmax(0,calc((100% - 14px) * .3)) auto;justify-content:start}
+#app #dlVer,#app #dlDir{width:calc((100% - 14px) * .3);max-width:100%}
+@media (max-width:640px){
+  #app .settings-page .field input,
+  #app .settings-page .field select{max-width:60%}
+  #app .settings-page .network-card .netfilter-field .netfilter-mode-row select{width:60%;max-width:60%}
+  #app .settings-page .route-custom-row{grid-template-columns:minmax(0,60%) auto}
+  #app #dlVer,#app #dlDir{width:60%}
 }
 

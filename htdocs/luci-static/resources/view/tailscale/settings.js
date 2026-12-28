@@ -91,7 +91,7 @@ return view.extend({
 		};
 		let exits = buildExitOptions(st.peers || [], U.exit_node || '');
 		const body =
-			'<div class="grid">' +
+			'<div class="grid settings-page">' +
 			'<div class="card glass"><h3>' + common.icons.icon('settings') + ' ' + _('Basic settings') + '</h3><div class="frow">' +
 			'<div class="field">' + this.fieldLabel(_('Hostname'), '--hostname', _('The name shown to other tailnet devices and MagicDNS; it does not change the router\'s system hostname.')) + '<input id="f_hostname" value="' + val(hostnameValue) + '" placeholder="' + val(hostnamePlaceholder) + '"></div>' +
 			'<div class="field">' + this.fieldLabel(_('UDP port'), '--port', _('UDP port used by tailscaled. Set to 0 to choose a port automatically.')) + '<input id="f_port" value="' + val(M.port === '0' ? '' : M.port) + '" placeholder="' + _('0 for automatic selection') + '"></div>' +
