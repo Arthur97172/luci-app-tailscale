@@ -128,25 +128,22 @@ return view.extend({
 		const body =
 			'<div class="grid">' + nodeCard + luciCard +
 			'<div class="card glass core-update-card"><h3>' + common.icons.icon('download') + ' ' + _('Tailscale core update') + '</h3>' +
-			'<div class="core-overview-grid">' +
-			'<section class="core-panel core-env-panel"><div class="core-panel-title">' + _('Core and environment') + '</div>' +
-			'<div class="core-env-top"><div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
+			'<div class="core-summary">' +
+			'<div class="core-summary-head"><div class="core-env-ver"><div class="stat-v" id="curVer">' + common.main.esc(ver || '—') + '</div><div class="stat-s">' + _('Installed version') + '</div></div>' +
 			'<div class="core-env-facts"><div class="core-fact"><span class="stat-s">' + _('Arch') + '</span><b id="curArch">' + val(st.arch || '—') + '</b></div>' +
 			'<div class="core-fact"><span class="stat-s">' + _('Firewall') + '</span><b id="envFirewall">' + val(st.fw_driver === 'none' ? _('None') : st.fw_driver || _('None')) + '</b></div></div></div>' +
+			'<div class="core-update-state"><div class="stat-s core-update-status" id="newSub"></div>' +
+			'<button type="button" class="btn sm" id="checkBtn">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button></div>' +
 			'<div class="core-env-bin"><span class="core-env-bin-label">' + _('Binary') + '</span><div class="core-env-bin-line" id="envBinary"><span class="env-bin-path">' + val((M.bin_dir || '/opt/tailscale') + '/tailscaled') + '</span> ' +
 			(st.binary_ok ? '<span class="pill ok">' + _('Ready') + '</span>' : '<span class="pill warn">' + _('Missing') + '</span>') +
 			'<button type="button" class="iconbtn danger env-delete-btn" id="deleteCore" title="' + _('Delete Tailscale core binaries') + '" aria-label="' + _('Delete Tailscale core binaries') + '"' +
-			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></div></div></section>' +
-			'<section class="core-panel core-version-panel"><div class="core-panel-title">' + _('Version and scheduled update') + '</div>' +
-			'<div class="ver-head"><div class="ver-main"><div class="stat-v" id="newVer">…</div><div class="stat-s" id="newSub"></div></div>' +
-			'<button type="button" class="btn sm" id="checkBtn">' + common.icons.icon('refresh') + ' <span>' + _('Check update') + '</span></button></div>' +
+			(!(st.binary_ok || st.tailscaled_ok || st.tailscale_cli_ok) ? ' disabled' : '') + '>' + common.icons.icon('trash') + '</button></div></div></div>' +
 			'<div class="cron-block"><div class="trow"><div class="t"><b>' + _('Enable scheduled update') + '</b></div>' +
 			'<label class="switch"><input type="checkbox" id="cronSw"' + (on(Up.auto_update) ? ' checked' : '') + '><span class="sw"></span></label></div>' +
 			'<div class="collapse' + (on(Up.auto_update) ? ' open' : '') + '" id="cronFields"><div class="frow">' +
 			'<div class="field"><label>' + _('Every X days') + '</label><input id="cronDays" inputmode="numeric" value="' + val(Up.every_days || '7') + '"></div>' +
 			'<div class="field"><label>' + _('At time') + '</label><input id="cronAt" type="time" value="' + val(Up.at_time || '03:30') + '"></div></div></div>' +
-			'<div class="stat-s space-note" id="cronSpaceHint"></div></div></section>' +
-			'</div>' +
+			'<div class="stat-s space-note" id="cronSpaceHint"></div></div>' +
 			'<div class="core-update-section">' +
 			'<div class="seg update-tabs" role="tablist"><button type="button" id="onlineTab" class="on" role="tab" aria-selected="true">' + _('Online download') + '</button><button type="button" id="manualTab" role="tab" aria-selected="false">' + _('Manual upload') + '</button></div>' +
 			'<div id="onlinePanel" role="tabpanel">' +
@@ -467,20 +464,25 @@ return view.extend({
 		const updateLatest = (message) => {
 			const ent = entryFor(), tags = ent.tags || [];
 			if (!ent.name || tags.length === 0) {
-				q('#newVer').textContent = '—';
 				q('#newSub').textContent = message || (ent.name ? _('No versions available') : _('No sources available'));
 				q('#dlVer').innerHTML = optionMarkup(_('No versions available'));
 				updateMatchedDownload();
 				return;
 			}
 			const latest = tags[0] || '';
-			q('#newVer').textContent = latest || '—';
 			const check = ent.check || {};
 			const versionComparison = ver && latest ? self.cmpVer(ver, latest) : null;
 			const updateAvailable = versionComparison != null && versionComparison < 0;
-			const updatePill = ver && latest ? (updateAvailable ? ' · ' + _('Update available') : ' · ' + _('Latest already')) : '';
-			const layoutNote = check.channel_mismatch === true ? ' · ' + _('Binary layout will switch to the selected channel') : '';
-			q('#newSub').textContent = sourceLabel(ent.name) + updatePill + layoutNote;
+			let status = sourceLabel(ent.name);
+			if (!ver)
+				status += ' · ' + _('Latest version') + ' ' + latest;
+			else if (updateAvailable)
+				status += ' · ' + _('Update available: %s').replace('%s', latest);
+			else
+				status += ' · ' + _('Latest already');
+			if (check.channel_mismatch === true)
+				status += ' · ' + _('Binary layout will switch to the selected channel');
+			q('#newSub').textContent = status;
 			paintVersions();
 			updateMatchedDownload();
 		};
@@ -612,7 +614,6 @@ return view.extend({
 			if (!source) return Promise.resolve();
 			const requestId = ++coreRequestId;
 			coreSrc = { sources: [] };
-			q('#newVer').textContent = '…';
 			q('#newSub').textContent = _('Loading versions');
 			q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
 			return loadMirrorSource('tailscale', source, force,
@@ -668,7 +669,6 @@ return view.extend({
 			if (proj === 'tailscale') {
 				removeSourceCache('tailscale', source);
 				coreSrc = { sources: [] };
-				q('#newVer').textContent = '…';
 				q('#newSub').textContent = _('Loading versions');
 				q('#dlVer').innerHTML = optionMarkup(_('Loading versions'));
 				updateMatchedDownload();

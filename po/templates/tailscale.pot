@@ -210,9 +210,6 @@ msgstr ""
 msgid "Core missing"
 msgstr ""
 
-msgid "Core and environment"
-msgstr ""
-
 msgid "Version info"
 msgstr ""
 
@@ -963,7 +960,7 @@ msgstr ""
 msgid "Upload"
 msgstr ""
 
-msgid "Update available"
+msgid "Update available: %s"
 msgstr ""
 
 msgid "Uptime"
@@ -982,9 +979,6 @@ msgid "Verifying"
 msgstr ""
 
 msgid "Version"
-msgstr ""
-
-msgid "Version and scheduled update"
 msgstr ""
 
 msgid "Wait time in seconds before restarting the daemon after it exits."

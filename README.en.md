@@ -88,11 +88,11 @@ Removing the package stops and disables the Tailscale service, cleans up managed
 - Subnet route status: shows approved and pending subnet routes for each node and notes routes that need approval in the admin console.
 - Preferred DERP region: choose Auto or a specific region; the selected region is preferred only when a connection needs DERP, while direct connections stay direct.
 - Refresh peer latency and copy peer IPs.
-- Tailscale core update: combines Core and environment and Version and scheduled update in the same card.
-- Core and environment: shows the installed version, architecture, binary path and readiness, and the current firewall driver; plugin-managed core binaries can be deleted here.
-- Version and scheduled update: shows the latest version and supports checking for updates; run a cron job every X days at a chosen time to check for and install updates automatically, with configurable backup and rollback behaviour.
+- Tailscale core update: installed version, architecture, binary path and readiness, current firewall driver, update check, scheduled updates and online / manual installation are all shown in the same card, without separate sub-sections.
+- Version and update check: the UI shows the installed version once, while the status line reports "Latest already" or "Update available: x.y.z"; updates can be checked manually.
+- Scheduled update: run a cron job every X days at a chosen time to check for and install updates automatically, with configurable backup and rollback behaviour.
 - Update channel: online download uses the unified "GitHub build" channel, fetching the automatically synced builds of the official Tailscale core from the GitHub repository [`Arthur97172/tailscale-build`](https://github.com/Arthur97172/tailscale-build). Select a version; the file and architecture are matched automatically to the current device.
-- Online check and install: shows the current version and latest version and automatically matches the file and architecture to the current device; it checks free space in the temporary filesystem, install filesystem and backup locations dynamically before installing.
+- Online check and install: the file and architecture are matched automatically to the current device; free space in the temporary filesystem, install filesystem and backup locations is checked dynamically before installing.
 - Automatic backup and rollback: the existing binaries are backed up before an update and the service health is checked afterwards; failures restore the previous version automatically.
 - Manual upload: upload a `.tar.gz` / `.tgz` archive (automatically extracted to locate `tailscaled`) or an extracted `tailscaled` binary; it is staged in RAM / temp storage, version-checked, then installed over the existing binary without changing the online update channel.
 - LuCI app update: check for and update `luci-app-tailscale` itself as well.
