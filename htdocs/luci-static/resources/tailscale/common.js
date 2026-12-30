@@ -5,7 +5,7 @@
 'require uci';
 'require tailscale.theme as luciTheme';
 
-const ASSET_VERSION = '2.0.0-52';
+const ASSET_VERSION = '2.0.0-53';
 const callGetStatus = rpc.declare({ object: 'tailscale', method: 'getStatus', params: ['force_refresh'] });
 const callGetStatusDerp = rpc.declare({ object: 'tailscale', method: 'getStatus', params: ['include_derp_map'] });
 const callGetConfig = rpc.declare({ object: 'tailscale', method: 'getConfig', params: ['section'] });
@@ -297,11 +297,11 @@ const main = baseclass.singleton({
 		this.ensureCss();
 		luciTheme.init();
 		const t = luciTheme.mode();
-		const topbar = active === 'overview' ? '<header class="topbar glass">' +
+		const topbar = active === 'overview' ? '<div class="topbar glass">' +
 			'<div class="logo">' + icons.icon('logo') + '</div>' +
 			'<a class="title title-link" href="https://console.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Tailscale</a>' +
 			'<span class="badge err" id="svcBadge"><span class="dot off" id="svcDot"></span><span id="svcTxt">…</span></span>' +
-			'</header>' : '';
+			'</div>' : '';
 		return '<div id="app" data-theme="' + t + '"><div class="wrap">' + topbar +
 			'<main>' + body + '</main></div>' +
 			'<div class="overlay" id="loginOverlay"><div class="sheet glass">' +

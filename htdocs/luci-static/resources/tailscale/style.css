@@ -168,11 +168,11 @@
 #app .topology-legend .swd{margin-right:0;flex:none}
 @media (max-width:640px){#app .topology-header{align-items:center}#app .topology-title{gap:4px 8px}#app .topology-legend{justify-content:flex-start;gap:7px}}
 #app :is(h3,h4){color:inherit;background:transparent}
-#app header.topbar.glass::after{content:none}
+#app .topbar.glass::after{content:none}
 #view>:has(>#app),#content-wrap:has(#app){animation-fill-mode:backwards}
 
 /* Auto-follow LuCI theme: status header */
-#app .topbar{flex-wrap:nowrap;gap:10px}
+#app .topbar{position:sticky;top:0;z-index:20;flex-wrap:nowrap;gap:10px}
 #app .topbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #app .topbar .badge{flex:none}
 
