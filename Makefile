@@ -8,7 +8,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-tailscale
-PKG_VERSION:=1.6.3
+PKG_VERSION:=1.6.4
 PKG_RELEASE:=1
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 PKG_LICENSE:=GPL-3.0-only
@@ -46,7 +46,8 @@ else
 	( setsid "$${INITD}/tailscale" start </dev/null >/dev/null 2>&1 & )
 fi
 $${INITD}/rpcd reload >/dev/null 2>&1 || true
-rm -rf /tmp/luci-*
+rm -f /tmp/luci-indexcache* 2>/dev/null
+rm -rf /tmp/luci-modulecache 2>/dev/null
 
 exit 0
 endef
@@ -55,7 +56,8 @@ define Package/$(PKG_NAME)/prerm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 /usr/libexec/tailscale/update.sh uninstall "$$@" >/dev/null 2>&1 || true
-rm -rf /tmp/luci-*
+rm -f /tmp/luci-indexcache* 2>/dev/null
+rm -rf /tmp/luci-modulecache 2>/dev/null
 
 exit 0
 endef
@@ -63,6 +65,26 @@ endef
 define Package/$(PKG_NAME)/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
+
+# opkg runs postrm on real removal, but also with "upgrade" (and the rollback
+# verbs) while replacing the package; apk registers it as post-deinstall,
+# which only runs on real removal. The cleanup below deletes the configuration
+# and logs every browser out, so running it during a self-update wipes the
+# user's settings and freezes the progress poll (the destroyed session leaves
+# subsequent RPCs unauthorized forever).
+[ "$${PKG_UPGRADE}" = "1" ] && exit 0
+case "$${1:-}" in
+	upgrade|abort-upgrade|abort-install|disappear)
+		exit 0
+		;;
+esac
+
+# Same-version reinstall is a remove+install to opkg: postrm runs as "remove"
+# with no PKG_UPGRADE. The package's prerm hook leaves this marker when update.sh
+# recognises a package-manager replacement (its pkg_upgrading check), so the
+# marker is the reliable sign that this is an update, not a real uninstall.
+[ -e /tmp/tailscale-luci-app-upgrade ] && exit 0
+
 rm -f /etc/config/tailscale /etc/config/tailscale-opkg /etc/config/tailscale.apk-new
 rm -rf /tmp/.uci/tailscale
 rm -f /tmp/tailscale-luci-app-backup.tar.gz
